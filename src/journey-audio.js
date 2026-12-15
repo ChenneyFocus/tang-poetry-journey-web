@@ -11,7 +11,40 @@
     wrong: [64, 59],
     stamp: [38, 50, 62, 69, 74]
   };
-  let enabled = false, hidden = document.hidden, music, context, active;
+  let enabled = false, hidden = document.hidden, music, context, active, scoreGain;
+  // The map owns the only backing track. Foreground voices can overlap briefly
+  // during navigation, so ending the old one must not drown out the new one.
+  const foreground = new Set();
+  function mixScore() {
+    if (!music) return;
+    const level = active || foreground.size ? .17 : .64;
+    if (!scoreGain) {
+      music.volume = level;
+      // Some mobile WebViews lock media.volume. Use a gain node for same-origin
+      // HTTP audio there. Never route opaque file:// media through Web Audio.
+      if (music.volume !== 1 || !context || location.protocol === 'file:') return;
+      try {
+        const gain = context.createGain();
+        gain.connect(context.destination);
+        context.createMediaElementSource(music).connect(gain);
+        scoreGain = gain;
+      } catch (_) { return; }
+    }
+    scoreGain.gain.setTargetAtTime(level, context.currentTime, .035);
+  }
+  function duck(owner, audible) {
+    if (audible) foreground.add(owner);
+    else if (!foreground.delete(owner)) return;
+    mixScore();
+    // A voice can temporarily interrupt other media on a phone.
+    if (!audible && !foreground.size && !active) playMusic();
+  }
+  function follow(player) {
+    const update = () => duck(player, !player.paused && !player.ended && !player.error);
+    for (const event of ['playing', 'pause', 'ended', 'error', 'emptied']) {
+      player.addEventListener(event, update);
+    }
+  }
   function track(name) {
     try {
       const sound = new Audio('assets/sounds/' + name + '.mp3?v=41');
@@ -22,8 +55,7 @@
 
   function playMusic() {
     if (!enabled || hidden || !music) return;
-    // The score itself is mixed 8 LU below the voice for fixed-volume WebViews.
-    music.volume = active ? .17 : .64;
+    mixScore();
     if (music.paused) {
       const ready = music.play();
       if (ready) ready.catch(() => {}); // retry on a subsequent gesture
@@ -34,11 +66,11 @@
     enabled = !!value;
     if (!enabled) {
       if (music) music.pause();
-      if (context) {
+      if (scoreGain) context.suspend().catch(() => {});
+      else if (context) {
         context.close().catch(() => {});
         context = null;
       }
-      stopRead();
       return false;
     }
     if (!music) {
@@ -145,7 +177,7 @@
     if (hidden) return false;
     const id = Number(poemId), job = active = {onEnd};
     if (timings[id]) job.player = track(String(id).padStart(3, '0'));
-    if (music && enabled) music.volume = .17;
+    if (enabled) mixScore();
     if (!job.player) {
       if (speak(job, text)) return true;
       stopRead();
@@ -184,6 +216,7 @@
 
   function hide() {
     hidden = true;
+    foreground.clear();
     if (music) music.pause();
     if (context) context.suspend().catch(() => {});
     finish(active, false);
@@ -198,5 +231,5 @@
   document.addEventListener('visibilitychange', () => document.hidden ? hide() : show());
   window.addEventListener('pagehide', hide);
   window.addEventListener('pageshow', show);
-  window.JourneyAudio = {get enabled() { return enabled; }, enable, cue, read, stopRead};
+  window.JourneyAudio = {get enabled() { return enabled; }, enable, cue, read, stopRead, duck, follow};
 })();

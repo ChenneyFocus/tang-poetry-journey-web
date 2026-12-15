@@ -1,0 +1,96 @@
+/* A 36px jade seal sits inside a 44px touch target. Opening it keeps the
+   handle under the same finger and fans the four actions out on either side. */
+#sceneTrayToggle,#sceneRotate,#leaveScene {display:none}
+@media(max-width:760px),(max-width:1024px) and (max-height:550px),(max-aspect-ratio:4/5) and (max-width:1024px) {
+  body main #sceneButtons,
+  body:is(.cloud,.pure,.turned,.inReader) main #sceneButtons,
+  body:is(.cloud,.turned):not(.pure) main #sceneButtons {
+    --float-left:env(safe-area-inset-left,0px);
+    --float-right:env(safe-area-inset-right,0px);
+    --float-top:env(safe-area-inset-top,0px);
+    --float-cell:44px;
+    position:absolute;z-index:3;top:50%;bottom:auto;right:4px;left:auto;
+    transform:translateY(-50%);width:44px;height:auto;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    margin:0;padding:0;gap:0;isolation:isolate;
+    opacity:1;pointer-events:auto;touch-action:none;-webkit-user-select:none;user-select:none;
+    -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;
+    background:none;border:0;border-radius:24px;box-shadow:none;
+    backdrop-filter:none;-webkit-backdrop-filter:none;
+    transition:opacity .24s,left .18s ease-out
+  }
+  body main #sceneButtons.moving {transition:none;cursor:grabbing}
+  body main #sceneButtons.moving button {cursor:grabbing}
+  body.pure.idle main #sceneButtons:not(:focus-within):not(.expanded) {opacity:.81;pointer-events:auto}
+  body main #sceneButtons > :is(div,.orbitTools,#postcard),
+  body:is(.cloud,.pure,.turned) main #sceneButtons .orbitTools,
+  body main #sceneButtons:not(.expanded) > :not(#sceneTrayToggle) {display:none!important}
+  body main #sceneButtons.expanded::before {
+    content:"";position:absolute;z-index:-1;inset:0 3px;pointer-events:none;
+    border-radius:24px;border:1px solid #f8d796af;
+    background:linear-gradient(162deg,#264c46f2 2%,#0d3030ed 45%,#102d30ed 72%,#173e3bf2);
+    box-shadow:inset 0 0 0 2px #001c1d60,inset 0 0 0 2.6px #f4d29440,0 3px 10px #00171340;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)
+  }
+  body main #sceneButtons button {
+    display:flex;position:relative;flex:none;flex-direction:column;align-items:center;justify-content:center;
+    padding:0;margin:0;border:0;box-sizing:border-box;gap:2px;
+    background:transparent;border-radius:50%;width:44px;height:var(--float-cell);
+    font:11px/1.1 var(--serif);letter-spacing:.03em;
+    color:#fff3d7;text-shadow:0 1px 2px #031e1d;touch-action:none
+  }
+  body main #sceneButtons button :is(i,svg),body:is(.cloud,.turned):not(.pure) main #sceneButtons button i {
+    display:flex;width:16px;height:16px;pointer-events:none;stroke-width:1.55
+  }
+  body main #sceneButtons button[aria-pressed=true] {color:#ffcf7e}
+  body main #sceneButtons button[aria-pressed=true]::before {
+    content:"";position:absolute;left:0;top:calc(50% - 2px);width:4px;height:4px;
+    transform:rotate(45deg);background:#ffdda2;box-shadow:0 0 4px #173739b5
+  }
+  body main #sceneButtons button:focus-visible {outline-offset:-4px}
+  body main #sceneButtons #world {order:1;padding-top:6px}
+  body main #sceneButtons #pure {order:2}
+  body main #sceneButtons #sceneTrayToggle {
+    order:3;height:44px;isolation:isolate;color:#ffe5ac;cursor:grab
+  }
+  body main #sceneButtons #sceneTrayToggle::before {
+    content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;
+    border:1px solid #f6d18ab8;
+    background:radial-gradient(ellipse at 23% 12%,#477064ec,#183c37ed 53%,#0a2325ef 96%);
+    box-shadow:0 2px 6px #00171355,inset 0 0 0 2px #133d3980,inset 0 0 0 2.7px #ffdca562
+  }
+  body main #sceneButtons #sceneTrayToggle svg {width:22px;height:22px;stroke-width:1.46}
+  body main #sceneButtons.expanded #sceneTrayToggle {height:var(--float-cell);color:#163a35}
+  body main #sceneButtons.expanded #sceneTrayToggle::before {
+    top:50%;left:50%;bottom:auto;right:auto;
+    width:min(32px,calc(var(--float-cell) - 4px));aspect-ratio:1;transform:translate(-50%,-50%);
+    background:linear-gradient(145deg,#ffedbd,#f0cd8b 70%,#deb16a);
+    box-shadow:inset 0 0 0 2px #f7e2b0,inset 0 0 0 2.65px #8e673d77,0 2px 4px #001c1e6e
+  }
+  body main #sceneButtons.expanded #sceneTrayToggle svg {width:18px;height:18px;stroke-width:1.6}
+  body main #sceneButtons #fs {order:4}
+  body main #sceneButtons #sceneRotate {order:5;padding-bottom:6px}
+  body main #sceneButtons :is(#fs,#sceneRotate)::after {content:attr(data-caption)}
+  body main #sceneButtons #sceneRotate[aria-pressed=true] svg {transform:rotate(-90deg)}
+  body main #sceneButtons.miniDock :is(#world,#pure) span,
+  body main #sceneButtons.miniDock :is(#fs,#sceneRotate)::after {display:none}
+  body main #sceneButtons.miniDock :is(#world,#sceneRotate) {padding-block:2px}
+  body.sceneImmersive main > header {display:none!important}
+  body.sceneImmersive #leaveScene.present {
+    display:inline-flex;position:absolute;z-index:4;
+    left:max(7px,env(safe-area-inset-left));top:calc(5px + env(safe-area-inset-top));
+    height:34px;gap:1px;padding:0 13px 0 6px;
+    background:#10302fe0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    border:1px solid #f7d39393;border-radius:24px;color:#fff0c8;
+    box-shadow:inset 0 0 0 2px #0f323560,0 1px 6px #031a1c35;font:14px/1 var(--serif)
+  }
+  body.sceneImmersive #leaveScene svg {width:17px;height:17px}
+  body.sceneImmersive #leaveScene::after {content:"";position:absolute;inset:-5px}
+}
+@media (orientation:portrait) and (max-width:760px),(max-aspect-ratio:4/5) and (max-width:1024px) {
+  body main #paper #title,body main #paper #lines {position:relative;left:var(--float-shift,0)}
+  body main #paper #title {max-width:var(--float-width,100%);overflow-wrap:anywhere}
+}
+@media (orientation:landscape) and (max-width:1024px) and (max-height:550px) {
+  body.floatLeft main #reading {left:calc(max(6vw,58px) + env(safe-area-inset-left))}
+}

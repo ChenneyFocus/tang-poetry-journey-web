@@ -3,10 +3,11 @@
   'use strict';
   const trigger=button('',open,'');
   trigger.id='postcard';
-  trigger.setAttribute('aria-label','制作诗笺');
-  trigger.title='选择诗句，制作诗笺';
-  trigger.innerHTML='<i>'+icon('scroll')+'</i><span>诗笺</span>';
-  $('sceneButtons').prepend(trigger,tag('div'));
+  trigger.setAttribute('aria-label','分享诗笺');
+  trigger.title='分享当前诗句';
+  icons.share='M6 12l11-7M6 12l11 7M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0';
+  trigger.innerHTML='<i>'+icon('share')+'</i>';
+  document.querySelector('main>header .right').prepend(trigger);
   const modal=tag('dialog');
   modal.id='postcardSheet';
   modal.setAttribute('aria-label','制作分享诗笺');
@@ -15,11 +16,12 @@
     '<div class="folioFields"><label>选诗句<select id="versePair"></select></label>'+
     '<label>换装裱<select id="mountStyle"></select></label></div>'+
     '<div class="folioButtons"><button id="flipPoem">看动态</button><button id="savePoem">保存图片</button>'+
-    '<button id="saveMovie" hidden>导出短片</button></div>'+
+    '<button id="saveMovie" hidden>导出短片</button><button id="sendPoem">分享诗笺</button></div>'+
     '<small id="folioHelp" role="status"></small></div></div>';
   document.body.append(modal);
   const pair=$('versePair'),mount=$('mountStyle'),pane=$('artPane'),help=$('folioHelp');
   const flip=$('flipPoem'),still=$('savePoem'),movie=$('saveMovie');
+  const send=$('sendPoem');
   const styles={panels:'三折屏',leaf:'花窗',horizon:'远眺',moon:'月扇',arch:'拱门',mount:'横卷',column:'立轴',silk:'绢册'};
   for(const [value,label] of Object.entries(styles))mount.add(new Option(label,value));
   let ticket=0,art=null,poem=null,png='',clip=null,working=false;
@@ -28,7 +30,7 @@
     ticket++;
     if(clip){clip.destroy();clip=null}
     if(png){URL.revokeObjectURL(png);png=''}
-    still.onclick=flip.onclick=movie.onclick=null;
+    send.disabled=true;send.onclick=still.onclick=flip.onclick=movie.onclick=null;
     pane.replaceChildren();
   }
   function editing(busy){
@@ -70,7 +72,7 @@
     clear();
     const stamp=ticket;
     editing(false);
-    flip.textContent='看动态';still.hidden=false;movie.hidden=true;
+    flip.textContent='看动态';send.hidden=still.hidden=false;movie.hidden=true;
     flip.disabled=still.disabled=true;
     note('正在装裱，稍候可保存至本机。');
     try{
@@ -91,12 +93,35 @@
       pane.replaceChildren(img);
       still.disabled=flip.disabled=false;
       still.onclick=()=>download(png,'png');
+      send.disabled=false;
+      send.textContent=navigator.share?'分享诗笺':'复制诗句';
+      send.onclick=async()=>{
+        const text='《'+current.title+'》 · '+current.author+'\n'+current.lines.slice(settings.verse,settings.verse+2).join('');
+        const uri=new URL('library.html',location.href);
+        const version=new URLSearchParams(location.search).get('v');
+        if(version&&/^\d+$/.test(version))uri.searchParams.set('v',version);
+        uri.hash='poem-'+current.id;
+        const url=/^https?:$/.test(uri.protocol)?uri.href:'';
+        const data={title:'大唐诗路 · '+current.title,text,...(url?{url}:{})};
+        try{
+          if(navigator.share){
+            const files=[new File([image],current.title+'-诗笺.png',{type:image.type||'image/png'})];
+            if(navigator.canShare?.({files}))await navigator.share({...data,files});
+            else await navigator.share(data)
+          }else{
+            await navigator.clipboard.writeText(text+(url?'\n'+url:''));
+            if(stamp===ticket)note('已复制诗句，可长按诗笺保存图片。')
+          }
+        }catch(err){
+          if(stamp===ticket&&err.name!=='AbortError')note('可长按图片或保存诗笺后分享。')
+        }
+      };
       note('长按或保存高清图　·　1080 × 1920');
       flip.onclick=async()=>{
         if(clip){
           clip.destroy();clip=null;
           pane.replaceChildren(img);
-          flip.textContent='看动态';movie.hidden=true;still.hidden=false;
+          flip.textContent='看动态';movie.hidden=true;send.hidden=still.hidden=false;
           note('长按或保存高清图　·　1080 × 1920');
           return;
         }
@@ -108,7 +133,7 @@
           const live=await window.mountMotionCard(mountNode,settings);
           if(stamp!==ticket){live.destroy();return}
           clip=live;
-          flip.textContent='看静图';still.hidden=true;movie.hidden=!live.canExport;
+          flip.textContent='看静图';send.hidden=still.hidden=true;movie.hidden=!live.canExport;
           note('轻触播放或暂停　·　8 秒动态诗笺');
           const canvas=pane.querySelector('canvas');
           canvas.onclick=()=>{if(!working)live.togglePause()};

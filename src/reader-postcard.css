@@ -1,4 +1,3 @@
-#sceneButtons #postcard{color:#ffdf9e}
 #postcardSheet{border:1px solid #b79457;background:var(--paper-bg);max-height:95vh;max-height:95dvh;width:min(94vw,820px);max-width:94vw;padding:0;color:var(--jade);border-radius:12px;box-shadow:0 20px 80px #041b22b3;overscroll-behavior:contain}
 #postcardSheet::backdrop{background:#041e23c9;backdrop-filter:blur(6px)}
 #postcardSheet button:focus-visible,#postcardSheet select:focus-visible{outline:3px solid #b55f1e}
@@ -30,7 +29,6 @@
   #postcardSheet select{font-size:14px;padding:8px 5px;min-height:36px}
   #postcardSheet .folioButtons button{flex:1;min-height:40px;font-size:14px;padding:0 4px}
   #postcardSheet #folioHelp{min-height:22px;padding-top:7px;font-size:12px}
-  #sceneButtons #postcard i{display:none}
 }
 @media(max-height:490px) and (orientation:landscape) {
   #postcardSheet .folioBody{grid-template-columns:42% minmax(0,1fr);gap:10px;padding:10px}
@@ -42,6 +40,11 @@
   #postcardSheet .folioButtons button{min-height:32px;font-size:13px}
   #postcardSheet #folioHelp{padding-top:6px;font-size:12px;min-height:16px}
   main #sceneButtons{gap:9px;padding:4px 8px}
-  #sceneButtons #postcard i{display:none}
 }
 @media(max-width:730px) and (orientation:landscape) {#sceneButtons button i{display:none}}
+#postcardSheet .folioButtons button {border-radius:20px;white-space:nowrap}
+#postcardSheet .folioButtons #sendPoem {background:#993b22;color:#fff5dc;border-color:#86301f}
+@media(max-width:380px),(max-height:500px) {
+ #postcardSheet .folioButtons{gap:5px}
+ #postcardSheet .folioButtons button{font-size:12px;padding:0 3px}
+}

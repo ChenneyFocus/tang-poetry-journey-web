@@ -12,10 +12,10 @@ const readerTrail=[];
 let readingTicket=0,historyReturn=false;
 let readerReady=false,restoring=false,readGraph,studySpot,notifyQueued=false;
 function transientPanel(){return ['shelf','routes','settings'].includes(panel)}
-function rememberReader(trigger=document.activeElement){
- if(!readerReady||restoring||!p||transientPanel())return;
+function rememberReader(trigger=document.activeElement,library=null){
+ if(!readerReady||restoring||!p||(transientPanel()&&!library))return;
  readerTrail.push({
-  id:p.id,pos,queue,routeName,curScene,curPlace,loop,panel,spot:studySpot,
+  id:p.id,pos,queue,routeName,curScene,curPlace,loop,panel,library,spot:studySpot,
   graph:panel==='atlas'?readGraph():null,scroll:inner.scrollTop,tabs:$('tabs').scrollLeft,
   focus:panel?[...drawer.querySelectorAll('button,input')].indexOf(trigger):trigger?.id
  });
@@ -39,7 +39,7 @@ function relatedReading(items,label,id){
 function sourceIndex(){
  for(let i=readerTrail.length-1;i>=0;i--){
   const s=readerTrail[i];
-  if(s.graph)return -1;
+  if(s.graph||s.library)return -1;
   if(s.id!==p.id)return i
  }
  return -1
@@ -82,7 +82,8 @@ async function restoreReader(at=readerTrail.length-1){
   readerTrail.splice(at);
   $('prev').disabled=$('next').disabled=queue.length<2;
   seek(s.pos);lineCenter(false);
-  if(s.graph)graphPage(s.graph.id,s.graph.key,s.graph);
+  if(s.library){libraryState=s.library;shelve(s.library.view==='favorites')}
+  else if(s.graph)graphPage(s.graph.id,s.graph.key,s.graph);
   else if(s.panel)study(s.panel,s.spot);
   if(s.panel){
    inner.scrollTop=s.scroll;$('tabs').scrollLeft=s.tabs;
@@ -141,7 +142,7 @@ function navTabs(choices,chosen,handle){
 }
 function openSelection(items,label,n=items[0]?.id,resume=false){
  if(!items.length)return;
- queue=items;routeName=label;dismiss();root.classList.remove('pure');$('pure').querySelector('span').textContent='入画';
+ queue=items;routeName=label;dismiss();if(root.classList.contains('pure'))pure();
  if(stage.mode)world();openPoem(n,resume);
 }
 function resetList(){queue=all;routeName=curScene=curPlace=''}
@@ -234,7 +235,7 @@ function shelve(fav=false,wantFocus=false){
  function menu(){
   navTabs({selected:'精读推荐',all:'原卷顺序',current:'当前选集',favorites:'我的收藏'},view,t=>{view=t;page=0;menu();paint()})
  }
- const last=!fav&&!wantFocus&&libraryState?.view!=='favorites'?libraryState:null;
+ const last=restoring||(!fav&&!wantFocus&&libraryState?.view!=='favorites')?libraryState:null;
  let view=fav?'favorites':last?.view||'selected',page=last?.page||0;
  menu();
  const filters=add('div','','filters'),find=tag('label','find'),input=tag('input');
@@ -247,9 +248,11 @@ function shelve(fav=false,wantFocus=false){
  let clear=button('重置',()=>{libraryState=null;s.value=where.value=input.value=form.value='';view='all';page=0;menu();paint()});filters.append(clear);
  let count=add('small'),grid=add('div','','grid'),pages=add('div','','paging'),found;
  function selectPoem(a){
-   if(!a)return;curScene=s.value;curPlace=where.value;
+   if(!a)return;
    let name=[s.value,where.value,form.value].filter(Boolean).join(' · ')||(view==='current'?routeName:view==='favorites'?'收藏':view==='all'?'原卷顺序':'精读推荐');
    libraryState={view,page,search:input.value,scene:s.value,place:where.value,genre:form.value,scroll:inner.scrollTop};
+   rememberReader(document.activeElement,libraryState);
+   curScene=s.value;curPlace=where.value;
    openSelection(found,name,a.id)
  }
  function paint(){
@@ -302,20 +305,6 @@ on('pure',pure);
 function interact(){
  root.classList.remove('idle');clearTimeout(idleTimer);
  if(root.classList.contains('pure')&&playing)idleTimer=setTimeout(()=>root.classList.add('idle'),3300)
-}
-function settings(){
- openPanel('settings','阅读设置');
- const line=(label,name,fn)=>{
-  let row=add('div','','split');row.append(tag('span','',label),button(name,()=>{fn();settings()}))
- };
- if(track)line(track.voice+' · '+track.scene,voice?'朗读已开':'静读',()=>$('voice').click());
- line('逐字拼音',$('lines').classList.contains('phon')?'显示':'关闭',togglePy);
- line('动态视角与粒子',stage.active?'开启':'静止',()=>{stage.motion(!stage.active);root.classList.toggle('still',!stage.active)});
- line('播放方式',['读完暂停','单首循环','选集连播'][loop],()=>$('loop').click());
- line('当前选集',(routeName||'全部')+' · '+queue.length+' 首　重置',()=>{resetList();$('prev').disabled=$('next').disabled=false});
- add('h3','赏读手记');add('p','空格播放，左右键换诗，上下键切句。P 开关拼音，K 看图谱，G 看金砂，I 入画，F 全屏，/ 搜索。播放时的琴音按五声音阶实时合成。朗读由本地神经语音合成，声线随诗境变化。轻点诗句，从这一句起听。多音字及语气可与老师的示范对照。');
- add('small','画卷与山水均为意境创作。'+(stage.gl?'当前使用 WebGL 2。':'当前使用兼容画布。'));
- add('h3','本卷出处');add('small','唐诗、小传参校 ').append(ref('https://github.com/chinese-poetry/chinese-poetry','chinese-poetry'),'。细读为编者赏读，点图谱可核对诗句、编选分组和词频。')
 }
 async function full(){
  try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}

@@ -199,6 +199,23 @@ recital.setAttribute('playsinline','');
 recital.setAttribute('webkit-playsinline','');
 recital.setAttribute('aria-hidden','true');
 document.body.append(recital);
+let mapScore=false;
+if(readerEmbedded){
+ // Only real, audible playback lowers the score. Quiet reading leaves it alone.
+ let sounding=false;
+ const sendVoice=()=>{
+  const audible=playing&&voice&&!recital.paused&&!recital.ended&&!recital.error&&!recital.muted;
+  if(sounding!==audible)readerMessage('poetry-voice',{audible:sounding=audible})
+ };
+ for(const event of ['playing','pause','ended','error','emptied','volumechange'])recital.addEventListener(event,sendVoice);
+ addEventListener('message',e=>{
+  if(e.origin!==readerOrigin||e.source!==parent||e.data?.type!=='poetry-score-state')return;
+  mapScore=e.data.enabled===true;
+  check('music',mapScore);
+  $('music').title=$('music').ariaLabel=mapScore?'关闭琴音 · 江山入梦':'开启琴音 · 江山入梦'
+ });
+ document.addEventListener('DOMContentLoaded',()=>readerMessage('poetry-score-query'),{once:true})
+}
 let track=null,sessionId=0,queuedTime=null,bufferHint;
 function bufferState(waiting){
  clearTimeout(bufferHint);
@@ -258,14 +275,20 @@ function lineAudio(){clearTimeout(notes);if(music)chord()}
 on('voice',()=>{
  if(voice){
   voice=false;stopMedia();prevT=performance.now();
-  toast(music?'关闭朗读 · 保留琴音':'已切到静读')
+  toast((music||mapScore)?'关闭朗读 · 保留琴音':'已切到静读')
  }else{
   voice=true;if(playing)stream();else start();
   if(playing&&track)toast(track.voice+' · '+track.scene)
  }
  updateVoice()
 });
+const compactScore=matchMedia('(max-width:760px), (max-width:1024px) and (max-height:550px), (max-aspect-ratio:4/5) and (max-width:1024px)');
+compactScore.addEventListener('change',()=>{
+ if(!readerEmbedded&&compactScore.matches&&music)$('music').click()
+});
 on('music',()=>{
+ if(readerEmbedded)return readerMessage('poetry-score-toggle');
+ if(compactScore.matches&&!music)return;
  music=!music;
  if(music){audioStart();if(bus){bus.gain.setTargetAtTime(.19,ac.currentTime,.01);chord()}}
  else if(bus)bus.gain.setTargetAtTime(0,ac.currentTime,.05);

@@ -3,6 +3,7 @@
 function createTheatre(surface,air){
  'use strict';
  const c=air.getContext('2d'),main=air.closest('main');
+ const mergeLayers=navigator.vendor==='Apple Computer, Inc.';
  let gl=surface.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
  let w=1,h=1,pixel=1,frame=0,clock=0,prev=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,bitmap,record=null,poem=null;
  let turnX=0,turnY=0,aimX=0,aimY=0,mode=0,scatter=0,focus=[.5,.5],target=[.5,.5],zoom=0,zoomTo=0,manual=false,particles=[],motes=[],weather={},goals={},lastKey='',sky,field,art,program,vao;
@@ -743,7 +744,11 @@ void main(){
  }
  function paint(){
   if(!bitmap||!w||!h)return;
-  c.clearRect(0,0,w,h);relief();accents();floaters();renderControls();
+  c.clearRect(0,0,w,h);relief();
+  // WebKit can keep presenting the previous WebGL layer (or an empty one)
+  // after the reader switches to full-height art. Composite before discard.
+  if(gl&&mergeLayers)c.drawImage(surface,0,0,w,h);
+  accents();floaters();renderControls();
   if(skyPins)skyPins(project)
  }
  const controls=document.createElement('span');
@@ -830,7 +835,7 @@ void main(){
   if(action){e.preventDefault();action()}
  });
  let skyPins,late=0;
- const visible=()=>!document.hidden&&!main.inert;
+ const visible=()=>!document.hidden&&(!main.inert||document.getElementById('drawer')?.matches('.open.dockSettings'));
  function loop(now){
   frame=0;
   if(!visible()||!record)return;

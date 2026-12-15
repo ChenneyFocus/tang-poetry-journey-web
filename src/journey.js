@@ -43,12 +43,22 @@ function msg(s){$('toast').textContent=s;$('toast').classList.add('show');clearT
 function setMusic(){
  $('sound').innerHTML=icon(A.enabled?'sound':'mute');
  $('sound').setAttribute('aria-label',A.enabled?'关闭音乐':'开启音乐');
- $('sound').setAttribute('aria-pressed',A.enabled)
+ $('sound').setAttribute('aria-pressed',A.enabled);
+ for(const frame of all('iframe.poemFrame')){
+  frame.contentWindow?.postMessage({type:'poetry-score-state',enabled:A.enabled},location.protocol==='file:'?'*':location.origin)
+ }
 }
-$('sound').onclick=()=>{stopRead();A.enable(!A.enabled);setMusic();msg(A.enabled?'琴音已开 · 江山入梦':'琴音已关')};
+$('sound').onclick=()=>{A.enable(!A.enabled);setMusic();msg(A.enabled?'琴音已开 · 江山入梦':'琴音已关')};
+// The embedded reader can ask about, or switch, the same score as the map.
+addEventListener('message',e=>{
+ if(e.origin!==(location.protocol==='file:'?'null':location.origin)||!e.source||e.source!==$('readerFrame')?.contentWindow)return;
+ if(e.data?.type==='poetry-score-toggle')A.enable(!A.enabled);
+ else if(e.data?.type!=='poetry-score-query')return;
+ setMusic()
+});
 let motionCard=null,clearStage,leaving=false,guardTimer=0;
 const narration=new Audio();
-narration.preload='none';
+narration.preload='none';A.follow(narration);
 let guideTimer=0,guiding=false;
 function haltStory(){
  clearTimeout(guideTimer);guiding=false;

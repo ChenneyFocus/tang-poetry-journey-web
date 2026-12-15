@@ -94,6 +94,7 @@
  const current=()=>stack[stack.length-1];
  let ctx,focus,audio;
  function quiet(){
+  window.JourneyAudio.duck('reader',false);
   if(audio){audio.onended=audio.onerror=null;audio.pause();audio=null}
   const playing=current()?.el.querySelector('#hearLink');if(playing)playing.textContent='听故事';
   const frame=current()?.frame;
@@ -125,9 +126,14 @@
  }
  function toolbar(){
   const v=current(),reader=!!v.frame;
+  const root=$('explore');
+  root.classList.toggle('hasReader',reader);
+  root.dataset.view=reader?(v.panel||'poem'):'people';
   $('expStep').hidden=!(v.canBack||v.trail?.length||stack.length>1);
   $('expStep').textContent=v.canBack||v.trail?.length?'‹ 上一步':stack.at(-2)?.frame?(stack.at(-2).panel==='atlas'?'‹ 回图谱':'‹ 回诗文'):'‹ 回人物';
-  $('expTitle').textContent=reader?(v.panel==='atlas'?'诗词图谱':'诗文细读'):'人物关系';
+  const labels={atlas:'诗词图谱',shelf:'诗词长廊',settings:'阅读设置',person:'诗人生平',routes:'共读路线',guide:'诗词共读',postcard:'分享诗笺',meaning:'诗文细读',notes:'逐句细读',detail:'诗中意象',crit:'诗词对读'};
+  $('expTitle').textContent=reader?(labels[v.panel]||'诗文朗读'):'人物关系';
+  root.classList.toggle('hasStep',!$('expStep').hidden);
   $('expGo').textContent=reader?'人物关系':'诗词图谱';
   $('expGo').onclick=()=>{
    const prev=stack.at(-2);
@@ -152,9 +158,9 @@
  }
  function readerLayer(id,panel=''){
   if(!poem(id))return;
-  const frame=document.createElement('iframe');frame.allow='autoplay; fullscreen';
-  frame.title='诗词图谱与诗文详读';frame.className='poemFrame';
-  frame.src='library.html?v=41&embed=1&from='+encodeURIComponent(ctx.station)+'#poem-'+id+(panel?'-'+panel:'');
+  const frame=document.createElement('iframe');frame.allow='autoplay; fullscreen; web-share; clipboard-write';
+  frame.title='大唐诗路 · 诗文朗读与图谱';frame.className='poemFrame';
+  frame.src='library.html?v=42&embed=1&from='+encodeURIComponent(ctx.station)+'#poem-'+id+(panel?'-'+panel:'');
   push({el:frame,frame,id,panel});frame.id='readerFrame'
  }
  function social(id,person){
@@ -266,7 +272,7 @@
   });
   bind('#hearLink',b=>{
    if(audio){quiet();return}
-   audio=new Audio('assets/sounds/link-'+s.selected+'.mp3?v=41');const song=audio;
+   audio=new Audio('assets/sounds/link-'+s.selected+'.mp3?v=41');const song=audio;window.JourneyAudio.follow(song);
    b.textContent='停止';song.onended=quiet;
    const fail=()=>{if(song===audio){quiet();b.textContent='请读文字'}};
    song.onerror=fail;song.play()?.catch(fail)
@@ -305,6 +311,7 @@
  addEventListener('message',e=>{
   const v=current(),m=e.data;
   if(e.origin!==(location.protocol==='file:'?'null':location.origin)||!v?.frame||e.source!==v.frame.contentWindow||!m||typeof m!=='object')return;
+  if(m.type==='poetry-voice'){window.JourneyAudio.duck('reader',m.audible===true);return}
   if(m.type==='poetry-state'&&poem(m.id)){
    Object.assign(v,{id:+m.id,panel:m.panel,canBack:!!m.canBack});toolbar()
   }else if(m.type==='poetry-exit')pop();
@@ -320,5 +327,14 @@
   document.body.append(root);$('expClose').onclick=finish;
   if(options.view==='people')social(options.id,options.person);else readerLayer(options.id,options.view)
  }
- window.Explorer={open,back,finish,clearHeld,get active(){return !!current()},get awards(){return tokens()}}
+ function navigate(action){
+  const layer=current();
+  if(!layer||!['gallery','atlas','postcard'].includes(action))return;
+  if(!layer.frame){
+   if(action!=='postcard')readerLayer(layer.state.id,action==='gallery'?'shelf':'atlas');
+   return
+  }
+  layer.frame.contentWindow.postMessage({type:'poetry-command',action},location.protocol==='file:'?'*':location.origin)
+ }
+ window.Explorer={open,back,finish,navigate,clearHeld,get active(){return !!current()},get awards(){return tokens()}}
 })();

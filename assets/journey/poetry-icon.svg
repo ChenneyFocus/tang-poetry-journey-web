@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<title>大唐诗路 · 江上月</title>
+<defs><linearGradient id="jade" x2=".3" y2="1"><stop stop-color="#255551"/><stop offset="1" stop-color="#092529"/></linearGradient></defs>
+<rect width="64" height="64" rx="15" fill="url(#jade)"/>
+<path fill="none" stroke="#e7c88b" opacity=".69" stroke-width="1.4" d="M7 29a25.5 25.5 0 1 1 3 16"/>
+<circle cx="21" cy="20" r="7" fill="#f9da9c"/>
+<path fill="#f4d59a" d="M4 44Q16 34 25 24L30 29Q35 23 39 12Q48 31 60 40Q45 34 39 23L35 32L39 30L32 40Q28 33 24 31Q14 40 4 44Z"/>
+<path fill="#e8bb79" d="M10 46C22 38 33 49 54 41C41 52 27 42 10 46M21 50Q31 54 46 49Q32 58 21 50"/>
+<rect x="48" y="42" width="10" height="15" rx="2" fill="#b43e25" stroke="#f5d492"/>
+<path stroke="#ffe3a4" stroke-width="1.2" fill="none" d="M51 45h4m-4 3h4m-2-4v9m-2-1h4m-4 2h4"/>
+</svg>

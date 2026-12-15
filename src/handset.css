@@ -4,7 +4,7 @@ html,body { -webkit-text-size-adjust:100%; text-size-adjust:100% }
 #game > header h1 {width:max-content; line-height:1.08}
 #game > header .seal {display:inline-block; text-orientation:upright}
 #game .dock button, #game #routes button, #explore .expBar button {white-space:nowrap; word-break:keep-all}
-#bookMore,#bookMenu[hidden],#sceneTrayToggle {display:none}
+
 #explore.bookJoined .expBar {
   position:absolute; inset:0 0 auto; height:calc(65px + env(safe-area-inset-top));
   border:0; box-shadow:none; background:none; padding-block:env(safe-area-inset-top) 0;
@@ -31,202 +31,117 @@ html.withMap main > header nav button {font-size:clamp(15px,1.15vw,21px);letter-
   html.withMap main > header nav {gap:13px}
   html.withMap main > header nav button {font-size:15px}
 }
-/* Phone and touch landscape. The original buttons keep their event handlers. */
+#readerDrop,#readerMenu,#expShare,#readerLabel,#readerPerson,main>header #search{display:none}
+#explore .expBar strong{white-space:nowrap}
+main>header #postcard {display:flex;align-items:center;justify-content:center;width:38px;height:38px;color:#f9d997;padding:0;gap:0;border-radius:50%}
+main>header #postcard:hover{background:#ffe6b615}
+main>header #postcard i, main>header #postcard svg {height:20px;width:20px}
+#explore.sceneImmersive.bookJoined .expBar{display:none}
+
 @media(max-width:760px), (max-width:1024px) and (max-height:550px), (max-aspect-ratio:4/5) and (max-width:1024px) {
   #game > header .tools {gap:7px}
   #game > header h1 {font-size:clamp(30px,9.6vw,43px);gap:6px}
   #game > header .seal {font-size:12px}
   #game > header #routes button {font-size:clamp(13px,3.82vw,18px);letter-spacing:.02em;gap:4px}
   #game .dock button {letter-spacing:0;font-size:clamp(12px,3.33vw,14px);min-width:0}
-  #explore .expBar {white-space:nowrap}
-  #explore .expBar strong {white-space:nowrap;min-width:0}
-  #explore.bookJoined .expBar {
-    height:calc(49px + env(safe-area-inset-top));
-    padding-inline:max(6px,env(safe-area-inset-left)) max(9px,env(safe-area-inset-right))
+  html.withMap body main>header {display:none}
+  html.withMap body {--top:var(--bookHeight,49px)}
+  html:not(.withMap) main:not(#game){--top:calc(49px + env(safe-area-inset-top))}
+  body:not(.inReader) main:not(#game)>header,
+  #explore .expBar,#explore.bookJoined .expBar{
+    display:flex;gap:0;width:100%;height:calc(49px + env(safe-area-inset-top));align-items:center;
+    padding:env(safe-area-inset-top) max(9px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));
+    inset:0 0 auto;opacity:1;visibility:visible;pointer-events:auto;
+    background:var(--jade-bar);color:#ffebc4;z-index:9;box-shadow:none;border:0;border-bottom:1px solid #d6b67441
   }
-  #explore.bookJoined .expBar button {
-    min-width:38px; padding:0 5px; font-size:14px; font-weight:500;
-    letter-spacing:0; height:40px; min-height:40px;
+  #explore .expBar {position:relative}
+  #explore.bookJoined .expBar {position:absolute}
+  body:not(.inReader) main:not(#game)>header{position:absolute}
+  #explore.sceneImmersive.bookJoined .expBar,
+  body.sceneImmersive main:not(#game)>header,
+  main:not(#game)>header::before,main:not(#game)>header::after,
+  main:not(#game)>header nav, main:not(#game)>header #home>*,
+  #explore.hasStep .expBar #expClose,
+  #explore .expBar button[hidden] {display:none}
+  #explore .expBar :is(#expClose,#expStep,#expGo,#readerDrop,#expShare),
+  main:not(#game)>header :is(#home,#readerDrop,#postcard,#readerPerson) {
+    appearance:none;border:0;box-shadow:none;background:none;display:flex;align-items:center;
+    width:auto;min-width:0;min-height:0;height:42px;justify-content:center;letter-spacing:0;
+    color:#ffebc4;border-radius:24px;padding:0 5px;gap:0;font:400 14px/1 var(--serif);white-space:nowrap;
+    text-shadow:none;flex:none;touch-action:manipulation
   }
-  #explore.bookJoined #expClose,#explore.bookJoined #expGo {font-size:0;gap:0}
-  #explore.bookJoined #expClose::before {content:"";width:7px;height:7px;border-left:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-right:2px}
-  #explore.bookJoined #expClose::after {content:"返回";font-size:15px}
-  #explore.bookJoined #expGo {font-size:0;padding:0 8px; min-height:31px; height:33px; border-color:#d5b06980; border-radius:16px}
-  #explore.bookJoined #expGo::after {content:"人物";font-size:14px}
-  #explore.bookJoined #expStep {font-size:13px}
-  html:not(.withMap) main:where(:not(#game)) {--top:calc(49px + env(safe-area-inset-top))}
-  main:where(:not(#game)) > header {
-    inset:0 0 auto; height:var(--top); padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));
-    background:var(--jade-bar); border-bottom:1px solid #e2bf725c;
+  #explore .expBar :is(#expClose,#expStep,#expGo,#expShare):active,
+  main:not(#game)>header :is(#home,#postcard,#readerPerson):active {background-color:#ffebc413}
+  #explore .expBar #expStep[hidden],#explore.hasStep .expBar #expClose {display:none}
+  #explore .expBar :is(#expClose,#expStep),
+  main:not(#game)>header #home {font-size:0;min-width:49px;padding:0 4px 0 3px}
+  #explore .expBar :is(#expClose,#expStep)::before,
+  main:not(#game)>header #home::before {
+    content:"";width:8px;height:8px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transform:rotate(45deg)
   }
-  main:not(#game) > header::before,main:not(#game) > header::after {display:none}
-  html.withMap body main > header {padding-right:calc(var(--bookRight,56px) + 4px);padding-left:calc(var(--bookLeft,55px) + 1px)}
-  main > header #home strong {font-size:22px}
-  main > header #home em,main > header #read, main > header #search span {display:none}
-  main > header #home .logo {display:inline-block;width:27px}
-  body main:not(#game) > header nav,html.withMap body main > header nav {
-    position:static; transform:none; gap:0; justify-content:space-evenly; flex:1; min-width:0;
+  #explore .expBar :is(#expClose,#expStep)::after,
+  main:not(#game)>header #home::after {content:"返回";font:15px var(--serif)}
+  main:not(#game)>header #readerDrop,#explore .expBar #readerDrop {width:35px;padding:0 1px 0 0;gap:4px;color:#eace94}
+  #readerDrop::before {content:"";display:block;height:13px;width:1px;background:#ebd39748}
+  #readerDrop svg {width:17px;height:17px;transition:transform .18s ease}
+  #readerDrop[aria-expanded=true] svg {transform:rotate(180deg)}
+  #explore .expBar #expTitle, #explore.bookJoined .expBar #expTitle, main:not(#game)>header #readerLabel {
+    display:block;position:absolute;left:50%;transform:translateX(-50%);margin:0;pointer-events:none;
+    font:clamp(17px,4.8vw,21px)/1.25 var(--brush,var(--pen));letter-spacing:.08em;white-space:nowrap;color:#fff0c9
   }
-  body main:not(#game) > header nav button,html.withMap main > header nav button {
-    font-size:0;letter-spacing:0;gap:0; padding-inline:3px;min-width:38px;
+  #explore .expBar #expTitle::before,#readerLabel::before,
+  #explore .expBar #expTitle::after,#readerLabel::after{
+    content:"";width:4px;height:4px;display:inline-block;vertical-align:middle;transform:rotate(45deg);
+    background:#dcb36e88;margin:0 9px 4px 8px
   }
-  main > header #library::after, main > header #atlas::after {font:500 15px var(--serif); color:#fff1cb}
-  main > header #library::after {content:"长廊"}
-  main > header #atlas::after {content:"图谱"}
-  main:not(#game) > header .right,html.withMap main > header .right {gap:1px}
-  main > header #search, main > header #bookMore {
-    display:flex; width:clamp(32px,9.5vw,42px);height:42px;
-    padding:0; border:0; color:#fff1cc; background:none;filter:none
+  main:not(#game)>header .right {display:flex;gap:1px;align-items:center;margin-left:auto}
+  #explore.bookJoined .expBar #expShare,
+  main:not(#game)>header #postcard {width:38px;color:#ecd29b;display:flex;margin-left:3px;padding:0}
+  #explore .expBar #expShare svg, main:not(#game)>header #postcard svg {width:19px;height:19px}
+  #explore:not(.bookJoined) .expBar #expShare {display:none}
+  main:not(#game)>header #readerPerson,#explore .expBar #expGo {
+    position:relative;margin-left:auto;height:31px;padding:0 9px;border:1px solid #e3c1826b;
+    color:#f6da9f;font:14px/1 var(--serif);background:#ffecbe06
   }
-  main > header #search i,main > header #search svg, main > header #bookMore svg {width:20px; height:20px}
-  #bookMenu {
-    position:absolute; right:max(10px,env(safe-area-inset-right)); top:calc(100% + 5px);
-    display:grid; min-width:134px; border:1px solid #dabc7a8a; background:#102f2f;
-    color:#ffecc3;padding:2px 13px;border-radius:8px;box-shadow:0 6px 28px #02141370;
+  #explore .expBar #expGo {font-size:0}
+  #explore .expBar #expGo::after {content:"图谱";font:14px var(--serif)}
+  #explore.hasReader .expBar #expGo::after {content:"人物"}
+  #explore .expBar #readerMenu:not([hidden]),main:not(#game)>header #readerMenu:not([hidden]){
+    display:grid;position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(100% + 5px);
+    padding:4px 13px;border-radius:15px;min-width:152px;color:#fff0cc;background:linear-gradient(145deg,#1a4341f9,#092829fa);
+    border:1px solid #ebca8f80;box-shadow:0 6px 22px #00191c66;overflow:auto;max-height:calc(100dvh - 65px);z-index:11
   }
-  #bookMenu button {font:15px var(--serif);height:44px;padding:0 4px}
-  #bookMenu button + button {border-top:1px solid #eacc8e35}
-  #bookMenu #fs i {display:none}
-  #bookMenu #fs::after {content:attr(aria-label)}
-
-  /* The jade strip is 32–35px wide, while the transparent margins still accept taps. */
-  body main #sceneButtons,body.inReader main #sceneButtons,body:is(.cloud,.pure,.turned) main #sceneButtons,
-  body:is(.cloud,.turned):not(.pure) main #sceneButtons {
-    --trayTop:calc(var(--top) + 7px);--rim:clamp(4.5px,2.1vw - 1px,6px);
-    --unit:clamp(34px,5.7dvh,39px);
-    top:var(--trayTop);bottom:auto;right:max(4px,env(safe-area-inset-right));left:auto;
-    flex-direction:column;align-items:center;gap:0;z-index:3;width:44px;isolation:isolate;
-    letter-spacing:0;max-height:calc(100dvh - var(--trayTop) - var(--foot) - 3px);
-    overflow:auto;scrollbar-width:none;overscroll-behavior:contain;touch-action:pan-y;
-    background:none;backdrop-filter:none;border:0;padding:0;opacity:1;pointer-events:auto;
-    box-shadow:none;border-radius:0
+  #explore .expBar #readerMenu>button,main:not(#game)>header #readerMenu>button {
+    display:flex;align-items:center;gap:10px;border:0;border-radius:0;color:#ffefca;
+    background:none;padding:0 7px;height:44px;font:14px var(--serif);letter-spacing:.04em;justify-content:start
   }
-  body main #sceneButtons::before {
-    content:"";position:absolute;z-index:-1;inset:4px var(--rim);border-radius:23px;
-    border:1px solid #edcf92c9;box-shadow:inset 0 0 0 2px #0d3334a1,inset 0 0 0 2.6px #e9c9906b,0 2px 5px #00141845;
-    background:linear-gradient(152deg,#254b43ee 0%,#0c3032ed 32%,#092427f0 80%,#26413ce6);
-    pointer-events:none
-  }
-  body.pure:not(.inReader) main #sceneButtons {--trayTop:calc(env(safe-area-inset-top) + 8px)}
-  body.pure.idle main #sceneButtons:not(:focus-within) {opacity:.78;pointer-events:auto}
-  body main #sceneButtons::-webkit-scrollbar {display:none}
-  body main #sceneButtons:not(.expanded) > :not(#sceneTrayToggle),
-  body main #sceneButtons > div,body main #sceneButtons .orbitMeter {display:none!important}
-  body main #sceneButtons.expanded::before {inset-block:2px}
-  body main #sceneButtons.expanded .orbitTools,
-  body:is(.cloud,.turned):not(.pure) main #sceneButtons.expanded .orbitTools {
-    position:static;display:contents;padding:0;background:none;border:0
-  }
-  body main #sceneButtons button,body main #sceneButtons .orbitTools button,body main #sceneButtons #orbitReset {
-    flex:none;flex-direction:column;display:flex;width:44px;min-width:44px;position:relative;
-    height:var(--unit);gap:2px;padding:0;border-radius:0;border:0;letter-spacing:0;
-    font:11px/1 var(--serif);color:#fff0cf;text-shadow:0 1px 3px #092224;background:none;
-    transition:color .18s ease
-  }
-  body main #sceneButtons #sceneTrayToggle {order:0;height:44px;color:#ffdd9e}
-  body main #sceneButtons #sceneTrayToggle svg {width:21px;height:21px;stroke-width:1.45}
-  body main #sceneButtons #sceneTrayToggle span {display:none}
-  body main #sceneButtons.expanded #sceneTrayToggle {height:34px}
-  body main #sceneButtons.expanded #sceneTrayToggle svg {display:none}
-  body main #sceneButtons.expanded #sceneTrayToggle::before {content:"";width:8px;height:8px;transform:translateY(3px) rotate(45deg);border:solid currentColor;border-width:1px 0 0 1px}
-  body main #sceneButtons button[aria-pressed=true] {color:#ffcf7a}
-  body main #sceneButtons button[aria-pressed=true]::after {
-    content:"";position:absolute;left:2px;width:4px;height:4px;transform:rotate(45deg);
-    background:#ffdb94;box-shadow:0 0 3px #001e1f
-  }
-  body main #sceneButtons button:active {color:#ffc965}
-  body main #sceneButtons #world {order:1}
-  body main #sceneButtons #pure {order:2}
-  body main #sceneButtons #postcard {order:3}
-  body main #sceneButtons #orbitIn {order:4}
-  body main #sceneButtons #orbitIn::before,
-  body main #sceneButtons.expanded #sceneTrayToggle::after {
-    content:"";position:absolute;top:0;width:18px;height:1px;
-    background:linear-gradient(90deg,transparent,#dabe80,transparent)
-  }
-  body main #sceneButtons.expanded #sceneTrayToggle::after {top:auto;bottom:2px}
-  body main #sceneButtons #orbitOut {order:5}
-  body main #sceneButtons :is(#orbitOut,#orbitIn) {height:calc(var(--unit) - 3px);font:18px/1 Georgia;color:#ffe0a8}
-  body main #sceneButtons :is(#orbitIn,#orbitOut):disabled {opacity:.56}
-  body main #sceneButtons #orbitReset {order:6;padding-bottom:6px;color:#f5d39a}
-  body main #sceneButtons button i,body main #sceneButtons #postcard i,
-  body:is(.cloud,.turned):not(.pure) main #sceneButtons button i {display:flex;width:14px;height:14px}
-  body main #sceneButtons button i svg {width:14px;height:14px;stroke-width:1.55}
-  body main #sceneButtons button:focus-visible {outline-offset:-5px}
-  /* Smaller visual weight for the verse actions and the playback seal. */
-  body main #reading .tools {gap:0;justify-content:center}
-  body main #reading .tools button {
-    position:relative;background:none;backdrop-filter:none;box-shadow:none;border:0;
-    color:#f3e7cc;font:clamp(12px,3.45vw,14px)/1 var(--serif);
-    padding:0 clamp(10px,3vw,16px);height:34px;letter-spacing:.035em;gap:4px
-  }
-  body main #reading .tools button + button::before {
-    content:"";position:absolute;left:0;width:1px;height:12px;
-    background:linear-gradient(transparent,#c8ac7480 20% 80%,transparent)
-  }
-  body main #reading .tools button[aria-pressed=true],body main #reading .tools button:active {color:#ffd48d}
-  body main #reading .tools .pinText {font-size:.94em;padding:0 1px;border-radius:2px}
-  body main #reading .tools i {font-size:12px}
-  body main footer #play {
-    position:relative;height:clamp(33px,8.9vw,37px);font-size:15px;
-    background:linear-gradient(145deg,#f9dea5,#e2b86d);
-    box-shadow:0 0 0 2px #0f2c2d,0 0 0 3px #d9bc758f
-  }
-  body main footer #play:before {content:"";position:absolute;inset:-5px}
-  body main footer .sound i,body main footer .transport :is(#prev,#next) i {font-size:13px}
-  body main footer #speed {font-size:14px}
-  body main footer button {touch-action:manipulation}
-  body main #sourceReturn:not([hidden])~#atlasReturn {left:5vw; right:auto; top:calc(var(--top) + 45px)}
+  #readerMenu svg {width:18px;height:18px;color:#ebc073}
+  #explore .expBar #readerMenu>button+button,main:not(#game)>header #readerMenu>button+button{border-top:1px solid #dbbd7f36}
+  body main #sourceReturn:not([hidden])~#atlasReturn {left:5vw;right:auto;top:calc(var(--top) + 45px)}
   body main #sourceReturn {max-width:calc(100vw - 88px);overflow:hidden}
   body main #atlasReturn {left:5vw;right:auto;top:calc(var(--top) + 5px)}
 }
-@media(max-width:360px) {
-  #explore.bookJoined .expBar {padding-left:3px;padding-right:5px}
-  #explore.bookJoined .expBar button {padding-inline:3px}
-  #explore.bookJoined #expStep {font-size:12px}
-  #explore.bookJoined #expGo {padding-inline:6px}
-  #explore.bookJoined #expClose::after, #explore.bookJoined #expGo::after,
-  main > header #library::after,main > header #atlas::after {font-size:14px}
-  main > header #home .logo {width:24px}
+@media(max-width:365px) {
+  #explore .expBar,#explore.bookJoined .expBar,body:not(.inReader) main:not(#game)>header {padding-inline:6px}
+  #explore .expBar #expTitle::before,#readerLabel::before,#explore .expBar #expTitle::after,#readerLabel::after {display:none}
+  #explore.bookJoined .expBar #expShare,main:not(#game)>header #postcard {width:32px}
+  #explore .expBar #expGo,main:not(#game)>header #readerPerson {padding-inline:7px}
 }
 @media(orientation:landscape) and (max-height:590px) {
   #game > header h1 {font-size:clamp(22px,4vw,30px)}
   #game > header .seal {font-size:10px}
   #game > header #routes {gap:10px;left:53%}
   #game > header #routes button {font-size:clamp(11px,2vw,14px);gap:3px}
-  body main #sceneButtons, body.inReader main #sceneButtons, body:is(.cloud,.turned,.pure) main #sceneButtons {
-    --hand-height:clamp(29px,calc((100dvh - var(--trayTop) - var(--foot) - 9px)/7),37px);
-    padding:0;
-  }
-  body main #sceneButtons button, body main #sceneButtons .orbitTools button,
-  body main #sceneButtons.expanded #sceneTrayToggle, body main #sceneButtons :is(#orbitOut,#orbitIn),
-  body main #sceneButtons #orbitReset {height:var(--hand-height)}
-  body main #sceneButtons:not(.expanded) #sceneTrayToggle {height:42px}
 }
 
-@media(orientation:landscape) and (max-height:369px) {
-  body main #sceneButtons, body.inReader main #sceneButtons, body:is(.cloud,.turned):not(.pure) main #sceneButtons {--trayTop:calc(var(--top) + 4px)}
-  body main #sceneButtons button i, body main #sceneButtons #postcard i,
-  body main #sceneButtons.expanded #sceneTrayToggle svg,body:is(.cloud,.turned):not(.pure) main #sceneButtons button i {display:none}
-  body main #sceneButtons #sceneTrayToggle {font-size:12px}
-  body main #reading .tools button {height:26px}
+#explore .expBar #expShare svg,#postcard svg {
+  fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round
 }
-@media(orientation:portrait) and (max-width:760px) {
-  /* Keep room for the 44px tray without clipping the end of long titles. */
-  body.trayOpen main #paper {transform-origin:center top;transform:translateX(-13px) scale(.97)}
+main footer #play[aria-busy=true]::after{
+ content:"";pointer-events:none;position:absolute;inset:-4px;border-radius:50%;
+ border:1px solid #dfbc7940;border-top-color:#ffdf9f;animation:loadingSound 1s linear infinite
 }
-@media(orientation:portrait) and (max-width:365px) {
-  body.trayOpen main #paper {transform:translateX(-15px) scale(.94)}
-}
-
-/* Long loads keep the pause action accessible and the reading cursor still. */
-main footer #play[aria-busy=true] {position:relative}
-main footer #play[aria-busy=true]::after {
-  content:"";pointer-events:none;position:absolute;inset:-4px;
-  border-radius:50%;border:1px solid #dfbc7940;border-top-color:#ffdf9f;
-  animation:loadingSound 1s linear infinite
-}
-@keyframes loadingSound {to {transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce) {
-  main footer #play[aria-busy=true]::after {animation:none;border-style:dotted;border-color:#ffdf9f}
+@keyframes loadingSound{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){
+ main footer #play[aria-busy=true]::after{animation:none;border-style:dotted;border-color:#ffdf9f}
 }

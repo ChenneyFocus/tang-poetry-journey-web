@@ -1,0 +1,237 @@
+/* A single control line with a separate, full-width seek rail. The center
+   track has an independent width so the play seal never shifts on toggle. */
+main footer .readingActions, #dockPanel {display:none}
+body.playerDock {
+  --dock-padding: max(1.5vw, env(safe-area-inset-left), env(safe-area-inset-right));
+  --dock-icon: clamp(17px, 5.15vw, 21px);
+  --dock-hit: clamp(30px, 10.15vw, 48px);
+  --dock-disc: clamp(35px, 10.4vw, 43px);
+  --dock-safe: env(safe-area-inset-bottom, 0px);
+  --dock-seek: clamp(24px, 4.1dvh, 33px);
+  --dock-height: clamp(48px, 7.6dvh, 63px);
+  --foot: calc(var(--dock-seek) + var(--dock-height) + var(--dock-safe) + 6px);
+}
+body.playerDock main #reading > .tools,
+body.playerDock main footer #music {display:none}
+body.playerDock main footer {
+  inset:auto 0 0; width:100%; height:var(--foot); padding:0 var(--dock-padding) calc(var(--dock-safe) + 6px);
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows:var(--dock-seek) var(--dock-height);gap:0;
+  border:0; background:linear-gradient(to bottom, transparent, #061c20c9 32%, #05191df5 94%);
+  color:#f4e7c9; user-select:none; -webkit-user-select:none;
+}
+body.playerDock main footer::before,
+body.playerDock main footer::after {display:none}
+body.playerDock.pure.idle main footer {opacity:.72;pointer-events:auto}
+body.playerDock main footer .time {
+  grid-column:1/-1;grid-row:1;gap:clamp(9px,3vw,16px);height:100%;width:100%;
+  padding-inline:clamp(9px,3.2vw,24px);
+  font:clamp(11px,3.1vw,13px)/1 Georgia,serif;font-variant-numeric:tabular-nums;
+  color:#efdfbf;letter-spacing:.04em
+}
+body.playerDock main footer .track {height:2px;background:#eed1944a}
+body.playerDock main footer #advance {
+  background:linear-gradient(90deg,#bf9356,#f7d696);
+}
+body.playerDock main footer #advance::after {
+  width:8px;height:8px;right:-4px;top:-3px;
+  box-shadow:0 0 0 2px #fadca12b,0 0 8px #ffcf7469
+}
+body.playerDock main footer #stops b {top:-1.5px;height:5px;background:#f1d39792}
+body.playerDock main footer #scrub {height:min(32px, var(--dock-seek));touch-action:none}
+body.playerDock main footer :is(.readingActions,.transport,.sound) {
+  display:flex;align-items:center;grid-row:2;height:100%;min-width:0;gap:0;
+}
+body.playerDock main footer .readingActions {
+  justify-content:flex-start;grid-column:1;
+  padding-left:min(1.8vw,10px);gap:clamp(2px,1.6vw,12px)
+}
+body.playerDock main footer .transport {justify-content:center;grid-column:2}
+body.playerDock main footer .sound {justify-content:flex-end;grid-column:3}
+body.playerDock main footer button {
+  position:relative; flex:0 1 var(--dock-hit);width:var(--dock-hit);height:min(100%,48px);
+  min-width:0;min-height:0;gap:0;padding:0;border:0;box-shadow:none;
+  border-radius:50%;background:transparent;color:inherit;font-size:0;
+  touch-action:manipulation;transition:color .18s ease,transform .18s ease;
+}
+body.playerDock main footer button i,
+body.playerDock main footer button i svg {
+  display:block;width:var(--dock-icon);height:var(--dock-icon);
+  stroke-width:1.65
+}
+body.playerDock main footer #pinyin .pinText {
+  display:inline-grid;place-items:center;width:calc(var(--dock-icon) + 2px);height:calc(var(--dock-icon) + 2px);
+  padding:0;border-radius:50%;border:1px solid currentColor;
+  font:calc(var(--dock-icon)*.67)/1 var(--kai);letter-spacing:0;
+}
+body.playerDock main footer :is(#fav,#voice) span {display:none}
+body.playerDock main footer button[aria-pressed=true] {color:#ffd18a}
+body.playerDock main footer #fav[aria-pressed=true] svg {fill:currentColor}
+body.playerDock main footer :is(#prev,#next) {
+  flex:none;width:clamp(32px,10.5vw,48px);color:#ffeecb
+}
+body.playerDock main footer :is(#prev,#next) i,
+body.playerDock main footer :is(#prev,#next) svg {width:18px;height:18px}
+body.playerDock main footer #play {
+  position:relative;flex:none;isolation:isolate;aspect-ratio:auto;
+  width:clamp(46px,12.6vw,56px);height:100%;background:none;
+  color:#0a2d2c;border:0;box-shadow:none;overflow:visible
+}
+body.playerDock main footer #play::before {
+  content:"";position:absolute;z-index:-1;inset:0;margin:auto;
+  width:var(--dock-disc);height:var(--dock-disc);border-radius:50%;
+  background:linear-gradient(145deg,#ffecbf 8%,#e3b470 96%);
+  box-shadow:0 0 0 2px #092526,0 0 0 3px #dcb77396,0 2px 8px #0002;
+  pointer-events:none
+}
+body.playerDock main footer #play[aria-busy=true]::after {
+  width:calc(var(--dock-disc) + 6px);height:calc(var(--dock-disc) + 6px);
+  inset:0;margin:auto
+}
+body.playerDock main footer #play i,body.playerDock main footer #play svg {
+  width:calc(var(--dock-icon) * 1.04);height:calc(var(--dock-icon) * 1.04)
+}
+body.playerDock main footer #play[aria-label="播放"] i {transform:translateX(1px)}
+body.playerDock main footer button:active {transform:scale(.9)}
+body.playerDock main footer button:focus-visible {outline-offset:-1px}
+
+/* Mobile settings use the reader's existing drawer. The sky remains visible
+   while adjusting the actual projection. Keep all groups in the scroll area. */
+body.playerDock #drawer.dockSettings {
+  inset:auto 0 0;margin-inline:auto;width:min(100%,535px);
+  max-height:calc(100dvh - var(--top) - 12px);height:auto;
+  border:1px solid #ba915780;border-bottom:0;border-radius:24px 24px 0 0;
+  padding:14px clamp(16px,5.5vw,26px) 0;
+  box-shadow:0 -6px 40px #06171850,inset 0 3px 0 #fffbef;
+  transform:translateY(100%)
+}
+body.playerDock #drawer.open.dockSettings {transform:none}
+body.playerDock #drawer.dockSettings .panelHead {padding:0;margin:0 0 7px}
+body.playerDock #drawer.dockSettings #panelName {font-size:26px;letter-spacing:.08em}
+body.playerDock #drawer.dockSettings #close {height:34px;width:34px;border-radius:50%}
+body.playerDock #drawer.dockSettings :is(#tabs,#inside) {display:none}
+body.playerDock #drawer.dockSettings.open #dockPanel {
+  display:block;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  padding:0 1px calc(15px + var(--dock-safe));font:500 15px/1.45 var(--reader-song)
+}
+#dockPanel :is(.dockCurrent,.dockRow,.dockQueueLabel,#dockShortcuts,.orbitTools) {
+  display:flex;align-items:center;gap:10px
+}
+#dockPanel button {min-height:36px;letter-spacing:0;padding-inline:8px;color:var(--ink);border-radius:20px}
+#dockPanel button[aria-pressed=true] {color:var(--red)}
+#dockPanel button:active {background:#b08a4a24}
+#dockPanel .dockCurrent {color:var(--secondary);justify-content:space-between;font-size:13px;padding-bottom:6px}
+#dockPanel #dockMotion {gap:6px;font-size:13px;padding-right:2px}
+#dockPanel #dockMotion::before {content:"";width:6px;height:6px;border:1px solid currentColor;border-radius:50%}
+#dockPanel #dockMotion[aria-pressed=true]::before {background:currentColor}
+#dockPanel .dockRow {min-height:54px;border-top:1px solid var(--hair)}
+#dockPanel .dockRow>span:first-child {margin-right:auto;white-space:nowrap}
+#dockPanel .orbitTools {padding:0;border:0;gap:0}
+#dockPanel .orbitMeter {
+  display:block;min-width:60px;font:13px/1 Georgia,serif;
+  font-variant-numeric:tabular-nums;letter-spacing:0;color:var(--secondary)
+}
+#dockPanel .orbitTools button {font-size:20px;width:38px;padding:0}
+#dockPanel .orbitTools #orbitReset {font-size:14px;width:44px}
+#dockPanel .orbitTools :is(#orbitIn,#orbitOut) {
+  border:1px solid #42605440;border-radius:50%;width:34px;min-height:34px
+}
+#dockPanel .orbitTools button:disabled {opacity:.6}
+#dockPanel :is(#speed,#loop) {background:#fffaf071;border:1px solid #42605440}
+#dockPanel #speed {font:16px Georgia,serif;width:68px;background:#fdf8e885}
+#dockPanel #loop {min-width:99px;line-height:1;font-size:14px}
+#dockPanel #loop::after {content:attr(data-mode)}
+#dockPanel #loop small {display:none}
+#dockPanel .dockQueue {border-block:1px solid var(--hair);padding:6px 0 13px}
+#dockPanel .dockQueueLabel {min-height:38px}
+#dockPanel .dockQueueLabel label {white-space:nowrap}
+#dockPanel #dockCount {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--secondary);font-size:13px}
+#dockPanel #dockResetQueue {font-size:13px;margin-left:auto;padding-right:0;color:var(--red)}
+#dockPanel #dockResetQueue[hidden] {display:none}
+#dockPanel .dockChoice {position:relative;display:flex}
+#dockPanel .dockChoice i {position:absolute;right:14px;top:12px;pointer-events:none;font-size:12px}
+#drawer #dockPanel #dockPlaylist {
+  width:100%;max-width:100%;min-width:0;appearance:none;-webkit-appearance:none;
+  padding:0 39px 0 15px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  border:1px solid #42605440;border-radius:20px;font:15px/1.35 var(--reader-song)
+}
+#dockPanel #dockShortcuts {
+  display:grid;grid-template-columns:1fr 1.22fr 1fr;padding-top:10px;gap:0
+}
+#dockPanel #dockShortcuts button {position:relative;justify-content:center;font-size:15px;padding:0;color:var(--ink)}
+#dockPanel #dockShortcuts button i {display:none}
+#dockPanel #dockShortcuts #guide~button::before {
+  content:"";position:absolute;left:0;height:13px;width:1px;background:var(--hair);
+}
+@media(orientation:portrait) {
+  body.readingPhone main #lines {max-height:none}
+  body.readingPhone main #lines:not(.long) {margin-top:clamp(10px,3.2svh,32px)}
+}
+@media(max-width:355px) {
+  body.readingPhone {--dock-padding: max(3px, env(safe-area-inset-left), env(safe-area-inset-right));}
+  #dockPanel .orbitMeter {font-size:12px}
+  #dockPanel .orbitTools #orbitReset {width:38px}
+}
+@media(orientation:landscape) and (max-height:555px) {
+  body.readingPhone {--dock-height:42px;--dock-seek:21px;--dock-disc:32px;--dock-icon:18px}
+  body.readingPhone main footer {padding-inline:max(var(--dock-padding),calc(50vw - 291px))}
+  body.readingPhone main #reading {bottom:calc(var(--foot) + 5px)}
+  body.readingPhone #paper #title.med {font-size:min(4.7vw,9.1svh)}
+  body.readingPhone #paper #lines:not(.long) {--step:10.3svh}
+  body.readingPhone main footer .time {font-size:11px;padding-inline:10px}
+  body.readingPhone #drawer.dockSettings {
+    left:auto;right:max(7px,env(safe-area-inset-right));width:min(390px,58vw);
+    padding:10px 17px 0;max-height:calc(100dvh - var(--top) - 7px)
+  }
+  body.readingPhone #drawer.dockSettings .dockCurrent {padding-bottom:3px}
+  body.readingPhone #drawer.dockSettings .dockRow {min-height:44px}
+  body.readingPhone #drawer.dockSettings .dockQueue {padding:0 0 7px}
+  body.readingPhone #drawer.dockSettings #dockShortcuts {padding-top:5px}
+}
+
+
+.dockNotes {border-top:1px solid var(--hair);margin-top:9px;padding-top:12px;font-size:13px;line-height:1.65;color:var(--secondary)}
+.dockNotes summary {cursor:pointer;letter-spacing:.05em}
+.dockNotes a {text-decoration:underline}
+body.readingPhone #dockPanel :is(#music,.deskKeys) {display:none}
+/* Anchor the cue to the actual glyph. WebKit and Blink disagree about
+   max-content widths for nested, centered flex items. */
+body.readingPhone #lines .verse::before {display:none}
+body.readingPhone #lines .verse.current>.glyph:first-child::before {
+  content:"";position:absolute;left:-.65em;bottom:calc(50% - .36em);
+  width:5px;height:5px;background:var(--gold);outline:1px solid #edca89a0;outline-offset:2px;
+  transform:rotate(45deg);box-shadow:0 0 11px #ffd78585;pointer-events:none
+}
+body.readingPhone #lines:not(.phon) .verse.current>.glyph:first-child::before {bottom:calc(50% - 2px)}
+@media(orientation:landscape) {
+  body.readingPhone #lines .verse.current>.glyph:first-child::before {left:-.47em;width:4px;height:4px}
+}
+/* Wide screens keep labels on the side controls and the same play axis. */
+body.playerDock:not(.readingPhone) {
+  --dock-padding:max(5vw,calc(50vw - 760px));--dock-height:clamp(48px,7svh,64px);
+  --dock-seek:clamp(22px,3.7svh,32px);--dock-disc:clamp(38px,5.5svh,49px);
+}
+body.playerDock:not(.readingPhone) main footer {
+  background:linear-gradient(transparent,#051d22c7 28%,#05191dfc 92%)
+}
+body.playerDock:not(.readingPhone) main footer .time {padding:0}
+body.playerDock:not(.readingPhone) main footer :is(.readingActions,.sound) {padding:0;gap:clamp(4px,1vw,20px)}
+body.playerDock:not(.readingPhone) main footer :is(.readingActions,.sound) button {
+  width:auto;min-width:40px;flex:none;font:15px var(--reader-song);height:36px;gap:7px;white-space:nowrap;
+  padding-inline:8px;border-radius:24px
+}
+body.playerDock:not(.readingPhone) main footer :is(.readingActions,.sound) button:hover {background:#fff0ca12;color:#ffd18a}
+body.playerDock:not(.readingPhone) main footer :is(#voice,#fav) span {display:inline}
+body.playerDock:not(.readingPhone) main footer #options::after {content:"设置"}
+body.playerDock:not(.readingPhone) main footer .transport {gap:clamp(8px,1.35vw,27px)}
+body.playerDock:not(.readingPhone) main footer .transport button:hover {transform:scale(1.09)}
+body.playerDock:not(.readingPhone) #dockPanel #dockShortcuts {display:flex;justify-content:flex-end}
+body.playerDock:not(.readingPhone) #dockPanel #music {gap:7px}
+body.playerDock:not(.readingPhone) #dockPanel #music::before {content:"背景";margin-right:-7px}
+body.playerDock:not(.readingPhone) #dockPanel #music::after {content:"关"}
+body.playerDock:not(.readingPhone) #dockPanel #music[aria-pressed=true]::after {content:"开"}
+body.playerDock:not(.readingPhone) #dockPanel #music span {display:inline}
+@media(max-width:1060px) {
+ body.playerDock:not(.readingPhone) main footer :is(.readingActions,.sound) button {font-size:14px;gap:5px;padding-inline:4px}
+ body.playerDock:not(.readingPhone) main footer .transport {gap:1px}
+}
