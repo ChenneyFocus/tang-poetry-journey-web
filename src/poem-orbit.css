@@ -1,0 +1,56 @@
+/* Camera controls belong to the current reading scene, not the atlas. */
+.orbitTools{display:none;gap:2px;align-items:center;padding-right:9px;border-right:1px solid #c8ac7266}
+body:is(.pure,.cloud,.turned) main #sceneButtons .orbitTools{display:inline-flex}
+main #sceneButtons .orbitTools button{
+ min-width:36px;height:36px;font:20px/1 var(--serif);letter-spacing:0;color:#ffe8b1;
+ border:1px solid transparent;border-radius:4px
+}
+main #sceneButtons #orbitReset{font-size:14px;min-width:44px;letter-spacing:.03em}
+main #sceneButtons .orbitTools button:hover{border-color:#d4ad5b88;background:#c2955524}
+.orbitMeter{font:13px/1 Georgia,serif;font-variant-numeric:tabular-nums;min-width:76px;text-align:right;color:#e3c992;margin-right:6px;letter-spacing:.03em}
+body:is(.cloud,.pure,.turned) main{cursor:grab}
+body.orbitDrag main{cursor:grabbing;user-select:none}
+body:is(.cloud,.pure,.turned) main #reading{cursor:auto}
+body.turned #markers{visibility:hidden}
+body.pure.idle #sceneButtons:not(:focus-within){pointer-events:none}
+@media (max-width:1100px){
+ .orbitMeter{display:none}
+ .orbitTools{gap:0;padding-right:5px}
+ main #sceneButtons .orbitTools button{min-width:31px;height:31px}
+}
+@media (max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5) {
+ body:is(.cloud,.turned):not(.pure) main #sceneButtons{top:calc(36.8dvh - 45px)}
+ body:is(.cloud,.pure,.turned) main #sceneButtons{gap:8px}
+}
+@media (max-height:710px) and (orientation:portrait){
+ body:is(.cloud,.turned):not(.pure) main #sceneButtons{top:calc(32dvh - 43px)}
+}
+@media (max-height:560px) and (orientation:landscape){
+ body:is(.cloud,.turned):not(.pure) main #sceneButtons{gap:6px;padding:2px 7px}
+}
+@media (max-width:700px) and (orientation:landscape){
+ body:is(.cloud,.turned):not(.pure) main #sceneButtons .orbitTools{position:absolute;bottom:calc(100% + 4px);right:0;background:#06252bce;border:0;border-radius:5px;padding:2px 5px}
+}
+
+/* The relationship graph keeps a return link when a poem was opened there. */
+@media (max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5) {
+ body:is(.cloud,.turned) main #atlasReturn{top:calc(var(--top) + 5px)}
+ body.cloud:not(.pure) #message{top:calc(36.8dvh - 83px);bottom:auto;font-size:12px;padding:6px 12px}
+}
+@media (max-width:365px) and (orientation:portrait) {
+ main #atlasReturn{top:calc(var(--top) + 5px)}
+ body:is(.cloud,.pure,.turned) main #sceneButtons{gap:5px;padding-inline:7px}
+}
+@media(max-height:710px) and (orientation:portrait){
+ body.cloud:not(.pure) #message{top:calc(32dvh - 80px)}
+}
+@media (max-width:1199px) and (orientation:landscape) {
+ .orbitMeter{display:none}
+}
+@media (max-width:990px) and (orientation:landscape){
+ body:is(.cloud,.turned):not(.pure) main #sceneButtons{gap:6px}
+ body:is(.cloud,.turned):not(.pure) main #sceneButtons button i{display:none}
+}
+@media (max-height:560px) and (orientation:landscape) {
+ body.cloud:not(.pure) #message{bottom:calc(var(--foot) + 61px);font-size:12px;padding:5px 12px}
+}

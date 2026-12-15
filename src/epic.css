@@ -1,0 +1,57 @@
+.mapKey{display:flex;gap:7px;align-items:center;position:absolute;top:calc(121px + var(--top));left:3.4%;color:#463820;background:var(--texture),#fff4d7df;font:600 13px var(--serif);padding:6px 9px;pointer-events:none;border-radius:3px;box-shadow:0 1px 4px #30240b33}
+.mapKey b{color:#92341e;border-right:1px solid #b88e58;padding-right:7px}
+@media(max-width:760px),(max-aspect-ratio:25/27){.mapKey{top:calc(137px + var(--top));left:12px;font-size:11px;padding:6px 7px}#game[data-road=dufu] .mapKey{display:none}}
+@media(max-width:370px),(max-height:700px){.mapKey{display:none}}
+#shanshui{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#landscape{background:#f3e7c8}
+#landscape:after{content:"";pointer-events:none;position:absolute;inset:0;background:var(--texture),radial-gradient(ellipse 80% 72% at 54% 47%,transparent 52%,#fae9be45 82%,#ffedc99c)}
+#world:after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--texture);opacity:.6}
+#game[data-light=night] #shanshui{filter:saturate(.88) hue-rotate(13deg)}
+#game:is([data-light=autumn],[data-light=sunset]) #shanshui{filter:sepia(.12)}
+#network{color:#ffdfa0}
+.portrait{background-repeat:no-repeat}
+#sheet.lesson{width:min(670px,100%)}
+.lesson .scene{overflow:hidden;min-height:clamp(188px,31vh,300px);transition:min-height .48s ease;background:#264840;container-type:size}
+.scene .shot{position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,150cqh);aspect-ratio:1.5;min-height:100%;background-size:202% 202%;z-index:-3}
+.scene:before{background:linear-gradient(90deg,#091e1eeb,#0b262562 54%,#14242100 88%)}
+.scene h3{max-width:85%;font-size:clamp(28px,6.2vw,39px);text-shadow:0 2px 10px #131407}
+.scene #weather{pointer-events:none;position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+#vista{background:#102a28b8;border:1px solid #ffedbe73;border-radius:4px;color:#ffedbe;position:absolute;right:12px;bottom:12px;font-size:13px;letter-spacing:.06em;padding:7px 10px}
+.scene.enlarged{min-height:min(65vw,444px)}
+.scene.enlarged :is(span,h3),.scene.enlarged:before{opacity:0}
+.event h4{flex:1}
+#spoken{position:sticky;top:0;z-index:1;border-radius:3px;background:#153f38;color:#fff2cb;font-size:15px;line-height:1.65;padding:10px 14px;margin:6px 0 12px;box-shadow:0 6px 12px #3b21151c}
+.text .prelude,.text .afterword{color:#775937;margin:6px 0 10px}
+.text .afterword{border-top:1px dashed var(--line);padding-top:12px}
+.cast button{color:#944128;font-weight:600;padding:8px;border:1px solid #ceab79;background:#f6e6c8;border-radius:4px;min-height:36px;font-size:14px}
+#persons{color:#13473f;background:transparent;border:0}
+.verse div span{display:inline-block}
+.lesson .verse div{display:block}
+.lesson .verse span:nth-child(even):after{content:"";display:block}
+.lesson .verse span{white-space:normal}
+.lesson #actions{gap:8px;padding-inline:12px}
+.lesson #actions button{font-size:15px;letter-spacing:0;padding-inline:12px;gap:5px}
+#eraVoice{float:right;font-size:13px;font-weight:bold;min-height:32px;border-radius:4px;border:1px solid #a48758;color:#22534a;padding:3px 8px;margin:2px 0 4px 9px}
+#geoInfo{clear:both}
+#sheet.relief{width:min(1470px,100%);height:100%}
+#sheet.practice{width:min(590px,100%)}
+.practice #feedback{margin:0 20px 16px}
+#bonus{margin-block:10px;display:flex;background:#1c5047;padding:9px 15px;color:var(--paper);border-radius:3px}
+.text .handover{font-size:15px;color:#82502f}
+.journalExtra{margin-top:24px;border-block:1px solid var(--line);padding:11px;text-align:center}
+.stamps .earned,.calendar .marked b{animation:inkFall .58s cubic-bezier(.24,.9,.23,1.28) both}
+.earned:nth-child(2n){animation-delay:120ms}.earned:nth-child(3n){animation-delay:240ms}.earned:nth-child(4n){animation-delay:330ms}
+@keyframes inkFall{from{transform:translateY(-8px) scale(1.32) rotate(12deg);opacity:0}to{transform:rotate(-4deg);opacity:1}}
+#motion{display:flex;justify-content:center;min-height:160px}
+#motion canvas,#poster img{width:auto!important;height:auto!important;max-height:calc(90vh - 220px)!important;max-height:calc(90dvh - 220px)!important;max-width:100%;margin:0 auto;box-shadow:0 3px 11px #462e1336;object-fit:contain}
+.cardSwitch{display:flex;align-items:center;justify-content:center;gap:10px;padding-top:8px;font-size:14px}
+.cardSwitch button{font-weight:bold;color:#943523;padding:8px;border:1px solid var(--line);border-radius:4px}
+@media(max-width:760px),(max-aspect-ratio:25/27){
+ #motion canvas,#poster img{max-height:calc(94vh - 196px)!important;max-height:calc(94dvh - 196px)!important}
+ .dock button{font-size:clamp(11px,3.15vw,14px);letter-spacing:.02em}
+ .lesson #actions button{font-size:14px;padding-inline:6px}
+ .lesson #actions{gap:6px;padding-inline:9px}
+ .lesson .text{padding-top:15px}
+}
+@media(max-width:365px){.lesson #actions button{font-size:13px}.lesson #actions svg{display:none}.cardSwitch{gap:6px}.cardSwitch button{padding:7px 4px}.cardSwitch small{font-size:12px}.cast{gap:5px}.lesson .scene{min-height:165px}.lesson .scene.enlarged{min-height:64vw}}
+@media(orientation:landscape) and (max-height:500px){.lesson .scene{min-height:180px}.lesson .scene.enlarged{min-height:330px}.dock button{font-size:13px}.share #content{display:flex;justify-content:center;align-items:center;gap:20px}.cardSwitch{flex-direction:column}}

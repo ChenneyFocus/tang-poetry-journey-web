@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#071c21"><title>大唐诗路 · 唐诗三百首</title><meta name="description" content="320 首唐诗，逐字读音、诗眼细读与可循句探索的诗词知识图谱。"><link rel="stylesheet" href="src/design.css"><link rel="stylesheet" href="src/atlas.css"><link rel="stylesheet" href="src/palette.css"><link rel="stylesheet" href="src/scroll-reader.css"><link rel="stylesheet" href="src/poem-orbit.css"><link rel="stylesheet" href="src/paint.css"><link rel="license" href="NOTICE.md"><link rel="icon" href="data:,"></head>
+<body>
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs><filter id="crisp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feConvolveMatrix order="3" kernelMatrix="0 -.125 0 -.125 1.5 -.125 0 -.125 0" preserveAlpha="true"/></filter></defs></svg>
+<main>
+<div id="theatre" aria-hidden="true"><canvas id="land"></canvas><canvas id="air"></canvas></div>
+<div class="shadow"></div><div id="curtain"></div>
+<header>
+<button id="home" aria-label="返回大唐诗路" title="返回大唐诗路"><svg viewBox="0 0 66 56" class="logo"><g stroke="currentColor" stroke-linejoin="round" fill="none"><circle cx="33" cy="26" r="23" stroke-width="1.35" stroke-dasharray="65 30 65 8" transform="rotate(-20 33 26)"/><path d="M3 40Q17 35 25 18L30 22L36 9Q41 27 62 40M8 42Q19 38 25 25L29 29L36 15L45 30M18 42L33 29L38 31L43 26Q51 36 64 40M29 43Q43 39 54 43M24 46Q36 48 44 46" stroke-width="1.8"/><circle cx="22" cy="14" r="4" fill="currentColor"/></g></svg><strong>诗路</strong><em>返回</em></button>
+<nav><button class="selected" id="read">赏读</button><button id="library">诗词长廊</button><button id="atlas">诗词图谱</button><button id="routes">共读路线</button><button id="shelf">收藏</button></nav>
+<div class="right"><button class="quiet" id="search" aria-label="搜索诗词" title="搜索诗词  /"><i data-i="search"></i><span>搜索诗词</span></button><button id="fs" aria-label="全屏" title="全屏 F"><i data-i="screen"></i></button></div>
+</header>
+<section id="reading" aria-label="逐句赏读">
+<div id="paper">
+<div class="volume"><span id="chapter"></span><b></b><span id="form"></span><span class="smallRule"></span><span id="number"></span></div>
+<h1 id="title"></h1>
+<button id="author" aria-label="查看诗人小传"></button>
+<div id="lines" tabindex="0" class="phon" aria-label="点选诗句定位播放"></div>
+</div>
+<div class="tools">
+<button id="pinyin" aria-pressed="true"><span class="pinText">拼</span>拼音</button>
+<button id="meaning"><i data-i="scroll"></i>细读</button>
+<button id="guide"><i data-i="book"></i>共读</button>
+<button id="fav" aria-label="收藏这首诗"><i data-i="bookmark"></i><span>收藏</span></button>
+</div>
+</section>
+<div id="markers"></div>
+<button id="sourceReturn" hidden></button>
+<button id="atlasReturn" hidden>返回原图谱</button>
+<div id="sceneButtons"><button id="world" aria-pressed="false" title="画面与点云间切换"><i data-i="spark"></i><span>金砂</span></button><div></div><button id="pure" title="隐藏文字欣赏画面"><i data-i="picture"></i><span>入画</span></button></div>
+<div id="capture"><div id="shortLine"></div><small id="shortTitle"></small></div>
+<footer><div class="transport">
+<button id="prev" title="上一首 ←" aria-label="上一首"><i data-i="prev"></i></button><button id="play" aria-label="播放"><i data-i="play"></i></button><button id="next" aria-label="下一首" title="下一首 →"><i data-i="next"></i></button>
+</div>
+<div class="time"><output id="now">00:00</output><div class="track"><span id="advance"></span><div id="stops"></div><input type="range" min="0" max="10000" value="0" id="scrub" aria-label="播放位置"></div><output id="total"></output></div>
+<div class="sound">
+<button id="voice" title="普通话朗读" aria-label="普通话朗读"><i data-i="voice"></i><span>朗读</span></button><button id="music" aria-label="琴音" title="原创五声琴音"><i data-i="music"></i><span>琴音</span></button>
+<button id="speed" title="播放速度" aria-label="播放速度">1.0×</button>
+<button id="loop" aria-label="循环方式" title="播放方式"><i data-i="loop"></i></button>
+<button id="options" title="阅读设置" aria-label="阅读设置"><i data-i="tune"></i></button>
+</div></footer>
+</main>
+<div id="veil"></div>
+<aside id="drawer" inert aria-label="诗词讲读"><div class="panelHead"><h2 id="panelName"></h2><button id="close" aria-label="关闭"><i data-i="close"></i></button></div>
+<div id="tabs"></div><div id="inside"></div></aside>
+<div id="message" role="status"></div>
+<script src="assets/book.js"></script>
+<script src="src/paint.js"></script>
+<script src="src/stage.js"></script>
+<script src="src/reader.js"></script>
+<script src="src/poetry-art.js"></script>
+<script src="src/atlas.js"></script>
+<link rel="stylesheet" href="src/reader-postcard.css">
+<script src="src/poster.js"></script>
+<script src="src/reader-postcard.js"></script>
+<link rel="stylesheet" href="src/profile.css">
+<script src="data/encounters.js"></script>
+<script src="data/profiles.js"></script>
+<script src="data/people.js"></script>
+<script src="src/profile.js"></script>
+<script src="src/study.js"></script>
+</body></html>

@@ -1,0 +1,47 @@
+#sceneButtons #postcard{color:#ffdf9e}
+#postcardSheet{border:1px solid #b79457;background:var(--paper-bg);max-height:95vh;max-height:95dvh;width:min(94vw,820px);max-width:94vw;padding:0;color:var(--jade);border-radius:12px;box-shadow:0 20px 80px #041b22b3;overscroll-behavior:contain}
+#postcardSheet::backdrop{background:#041e23c9;backdrop-filter:blur(6px)}
+#postcardSheet button:focus-visible,#postcardSheet select:focus-visible{outline:3px solid #b55f1e}
+#postcardSheet .folioTop{position:sticky;z-index:1;top:0;display:flex;justify-content:space-between;align-items:center;background:#123b34;color:#fff1cf;padding:8px 16px 8px 22px;border-bottom:2px solid #bb9054}
+#postcardSheet .folioTop strong{font:26px var(--pen)}
+#postcardSheet .folioTop button{min-height:36px;padding:0 8px;font-size:16px}
+#postcardSheet .folioBody{display:grid;grid-template-columns:52% minmax(0,1fr);gap:22px;align-items:center;padding:20px}
+#postcardSheet #artPane{display:flex;align-items:center;justify-content:center;position:relative;height:min(69dvh,660px);min-height:240px}
+#postcardSheet #artPane [hidden],#postcardSheet button[hidden]{display:none!important}
+#postcardSheet #artPane img,#postcardSheet #artPane canvas{max-width:100%;max-height:100%;object-fit:contain;aspect-ratio:9/16;width:auto;height:auto;box-shadow:0 8px 18px #5135162b}
+#postcardSheet #artPane:empty::after{content:'正在落墨…';font-family:var(--pen);font-size:22px}
+#postcardSheet select{border:1px solid #95724270;border-radius:6px;padding:10px 7px;font-size:16px;max-width:100%;width:100%;background:#fff9ec;color:#133633;overflow:hidden;text-overflow:ellipsis}
+#postcardSheet select option{color:#133633;background:#fff9ec}
+#postcardSheet label{min-width:0;color:var(--bronze);display:block;font:16px/1.8 var(--song);margin:0 0 13px}
+#postcardSheet .folioButtons{display:flex;gap:8px;margin-top:8px}
+#postcardSheet .folioButtons button{background:#123b34;color:#fff4da;border-radius:6px;min-height:42px;flex:1;font-size:15px;padding:0 6px;border:1px solid #123b34}
+#postcardSheet .folioButtons button:not(#savePoem):not(#saveMovie){background:#fff6dd;color:#123b34;border-color:#a68a5d}
+#postcardSheet #folioHelp{font-size:13px;line-height:1.48;color:#724e28;display:block;padding-top:12px;min-height:39px}
+#postcardSheet #folioHelp.error{color:#932e20}
+#postcardSheet .folioForm{min-width:0}
+@media(max-width:650px) and (orientation:portrait),(max-aspect-ratio:4/5){
+  #postcardSheet{width:min(93vw,500px);max-height:97dvh}
+  #postcardSheet .folioTop{padding:5px 10px 5px 15px}
+  #postcardSheet .folioTop strong{font-size:23px}
+  #postcardSheet .folioBody{display:block;padding:11px 12px}
+  #postcardSheet #artPane{height:min(calc(95dvh - 229px),101vw);min-height:178px}
+  #postcardSheet .folioFields{display:grid;grid-template-columns:minmax(0,1fr) 5.8em;gap:9px;margin-top:10px}
+  #postcardSheet label{font-size:14px;line-height:1.6;margin:0}
+  #postcardSheet select{font-size:14px;padding:8px 5px;min-height:36px}
+  #postcardSheet .folioButtons button{flex:1;min-height:40px;font-size:14px;padding:0 4px}
+  #postcardSheet #folioHelp{min-height:22px;padding-top:7px;font-size:12px}
+  #sceneButtons #postcard i{display:none}
+}
+@media(max-height:490px) and (orientation:landscape) {
+  #postcardSheet .folioBody{grid-template-columns:42% minmax(0,1fr);gap:10px;padding:10px}
+  #postcardSheet .folioTop{padding-block:1px}
+  #postcardSheet .folioTop strong{font-size:20px}
+  #postcardSheet #artPane{height:calc(92dvh - 64px);min-height:184px}
+  #postcardSheet label{line-height:1.4;font-size:13px;margin-bottom:6px}
+  #postcardSheet select{padding:4px 6px;font-size:13px;min-height:30px}
+  #postcardSheet .folioButtons button{min-height:32px;font-size:13px}
+  #postcardSheet #folioHelp{padding-top:6px;font-size:12px;min-height:16px}
+  main #sceneButtons{gap:9px;padding:4px 8px}
+  #sceneButtons #postcard i{display:none}
+}
+@media(max-width:730px) and (orientation:landscape) {#sceneButtons button i{display:none}}

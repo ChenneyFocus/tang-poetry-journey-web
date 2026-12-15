@@ -1,0 +1,39 @@
+.poetLeaf{margin:12px 0 18px;color:#163b39;line-height:1.72;text-align:left;font-family:"STKaiti",KaiTi,"Songti SC",SimSun,serif;overflow-wrap:anywhere;font-size:17px;letter-spacing:.025em}
+.poetLeaf .lifeTitle{display:flex;align-items:center;gap:14px;padding-top:6px}
+.poetLeaf .lifeTitle strong{font-size:28px;line-height:1.3}
+.poetLeaf ruby{padding:0 3px}
+.poetLeaf rt{font:14px Georgia,"Times New Roman",serif;color:#7e4826;letter-spacing:.03em}
+.poetLeaf .lifeTitle span{font-size:14px;color:#953c20;padding:0 6px;border:1px solid #a9432866;border-radius:4px}
+.poetLeaf dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;border-block:1px solid #a97a4545;margin:10px 0;padding:10px 0;font-size:16px}
+.poetLeaf dt{font-weight:600;color:#965136;text-align:center}
+.poetLeaf dd{margin:0}
+.poetLeaf p,#inside .poetLeaf p,.evidence .poetLeaf p,#detail .poetLeaf p{margin:9px 0;font-size:inherit;line-height:1.78;color:inherit}
+.poetLeaf .lifeRecord{background:none;border:0;padding:0;margin:5px 0}
+.poetLeaf summary,.peerStory summary{color:#923919;font-size:17px;font-weight:bold;cursor:pointer;padding:9px 0;min-height:40px}
+.poetLeaf summary:hover,.peerStory summary:hover{text-decoration:underline;text-underline-offset:4px}
+.poetLeaf .lifeRecord ol{list-style:none;border-left:1px solid #af773870;margin:10px 0 6px 6px;padding:0 0 0 20px}
+.poetLeaf .lifeRecord li{position:relative;padding:0 0 14px}
+.poetLeaf .lifeRecord li:before{content:"";position:absolute;left:-25px;top:.58em;width:8px;height:8px;background:#a64424;transform:rotate(45deg);outline:2px solid #f9efd8}
+.poetLeaf .lifeRecord b{display:block;color:#954626}
+.poetLeaf .lifeGloss,.poetLeaf .lifeNote{font-size:15px;padding:8px 0;color:#665337;border-top:1px solid #a97a4545}
+.poetLeaf .lifeGloss span{display:inline-block;margin:2px 12px 0 0}
+.poetLeaf .lifeGloss i{font:15px Georgia,serif;color:#8d4023}
+.poetLeaf .lifeNote a{font-size:inherit;color:#175553;text-decoration:underline;text-underline-offset:3px}
+.peerStory{border-top:1px solid #a97a4545;padding-block:4px}
+.peerStory small{display:block}
+.biography:has(.poetLeaf)>h3{display:flex;align-items:center;justify-content:flex-start;color:#815125;font-size:0}
+.biography:has(.poetLeaf)>h3 small{margin:0}
+@media(max-width:410px){.poetLeaf{font-size:16px}.poetLeaf dl{font-size:15px}.poetLeaf .lifeTitle strong{font-size:24px}}
+#sourceReturn{position:absolute;right:var(--gutter);top:calc(var(--top) + 10px);z-index:4;color:#ffe5b5;border-radius:6px;border:1px solid #dab76a99;background:#092931ed;padding:4px 12px;min-height:38px;font:clamp(14px,1.1vw,18px) var(--kai);letter-spacing:.04em;cursor:pointer}
+#sourceReturn[hidden],body.pure #sourceReturn{display:none}
+#sourceReturn:not([hidden])~#atlasReturn{top:calc(var(--top) + 56px)}
+@media(max-width:760px) and (orientation:portrait),(max-aspect-ratio:4/5),(max-height:560px) and (orientation:landscape){
+ #sourceReturn{left:5vw;right:auto;top:calc(var(--top) + 4px);min-height:34px;padding:4px 10px;font-size:13px}
+ main #sourceReturn:not([hidden])~#atlasReturn{right:5vw;left:auto;top:calc(var(--top) + 4px)}
+}
+.lifeFace{width:62px;height:62px;flex:none;border-radius:50%;box-shadow:0 0 0 2px #fff1d2,0 0 0 3px #aa7b42;background-color:#edddb7}
+#explore .newPeers{border-color:#d9ab72aa;color:#f7d097}
+.encounterRail{display:grid;gap:7px;margin-bottom:14px}
+.encounterRail button{padding:10px 12px;border-left:2px solid #a93820;color:#792711;border-radius:3px;text-align:left;font:16px/1.6 var(--serif);background:#b4894321}
+.sourceText a,.peerStory a{color:#256963;text-decoration:underline}
+@media(max-width:360px){.poetLeaf .lifeTitle{gap:10px}.lifeFace{width:48px;height:48px}.poetLeaf rt{font-size:12px}}

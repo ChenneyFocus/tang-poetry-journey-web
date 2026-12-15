@@ -1,0 +1,121 @@
+.terrain-map {
+  position:relative; width:100%; height:100%; overflow:hidden; isolation:isolate;
+  background:#efe5c7; color:#234b42; transform:translateZ(0);
+  user-select:none; -webkit-user-select:none; touch-action:none;
+  cursor:grab; -webkit-tap-highlight-color:transparent;
+  font-family:"STSong","Songti SC","SimSun",serif;
+}
+.terrain-map:focus-visible {outline:2px solid #bb602c; outline-offset:-3px}
+.terrain-drag {cursor:grabbing}
+.terrain-map .terrain-halo {
+  position:absolute; pointer-events:none; width:23px; height:23px;
+  border:1px solid #fff1b5; box-shadow:0 0 7px #ffc875; border-radius:50%;
+  transform:translate(-50%,-50%); animation:terrain-ring 2250ms ease-out infinite;
+}
+@keyframes terrain-ring {
+  0% {transform:translate(-50%,-50%) scale(.78); opacity:1}
+  78%,100% {transform:translate(-50%,-50%) scale(1.94); opacity:0}
+}
+@media (prefers-reduced-motion:reduce) {
+  .terrain-map .terrain-halo {animation:none}
+}
+.terrain-map > .terrain-land,.terrain-map > .terrain-ink,.terrain-map > .terrain-pins,.terrain-map > .terrain-wash {
+  position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;
+}
+.terrain-wash {
+  background:linear-gradient(to bottom,rgba(250,239,204,.56),transparent 25%,transparent 78%,rgba(239,229,199,.3)),
+   radial-gradient(ellipse at 88% 14%,rgba(255,253,226,.21),transparent 36%);
+  box-shadow:inset 0 0 22px rgba(95,54,16,.13);
+}
+.terrain-map .terrain-north {
+  position:absolute; top:11px; left:11px; display:flex; flex-direction:column-reverse;
+  text-align:center; align-items:center; line-height:1; font-weight:700; font-size:12px;
+  cursor:pointer; border:0; padding:0; background:none; color:#163a33; gap:3px;
+  filter:drop-shadow(0 0 3px #fff5d3);
+}
+.terrain-map .terrain-traveler {
+  position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none;
+}
+.terrain-map .terrain-north svg {
+  background:radial-gradient(circle at center,#ffefcded 48%,transparent 53%);
+}
+.terrain-north svg { display:block; width:40px; height:40px }
+.terrain-map .terrain-orbit {
+  position:absolute; top:72px; left:10px; width:37px; height:37px;
+  border:1px solid #77553288; border-radius:50%; display:grid; place-items:center;
+  background:#fff3d9e0; color:#123e32; cursor:pointer; padding:0;
+}
+.terrain-map[data-renderer=canvas] .terrain-orbit { display:none }
+.terrain-map .terrain-orbit svg { width:23px; height:23px }
+.terrain-map .terrain-survey {
+  position:absolute; z-index:3; left:10px; margin:0; padding:6px 10px;
+  border-radius:5px; background:#133633ed; border:1px solid #ffdc95;
+  font:600 12px/1.6 Georgia,SimSun,serif; max-width:calc(100% - 75px);
+  color:#fff4d4; box-shadow:0 2px 6px #57381645; pointer-events:none;
+}
+.terrain-map .terrain-cursor {
+  position:absolute; pointer-events:none; transform:translate(-50%,-50%);
+  width:16px; height:16px; border:2px solid #ffedb5; border-radius:50%;
+  box-shadow:0 0 0 1px #102e2e; background:radial-gradient(#b13b1d 24%,#13363374 28%,#17362e88)
+}
+.terrain-map :is(.terrain-survey,.terrain-cursor)[hidden]{display:none}
+.terrain-map .terrain-tools {
+  position:absolute; bottom:12px; right:12px; display:grid;
+  border-radius:6px; padding:2px 3px;
+  box-shadow:0 3px 13px rgba(46,33,8,.17),inset 0 0 0 1px #95764c7d,inset 0 0 0 3px #fdf2cf88;
+  background:#faf2d9ed;
+}
+.terrain-map .terrain-tools button {
+  display:flex; align-items:center; justify-content:center; width:35px; height:36px;
+  appearance:none; border:0; border-radius:0; padding:0; background:none;
+  color:#193b34; cursor:pointer; font:bold 12px/1 "Songti SC",SimSun,serif;
+}
+.terrain-tools button+button {border-top:1px solid #ac885048 !important}
+.terrain-map .terrain-legend {
+  position:absolute; top:10px; right:10px; z-index:1; cursor:pointer;
+  display:flex; align-items:center; gap:5px; background:#fff4d6df; color:#4b412b;
+  border:1px solid #9d713e69; border-radius:4px; padding:4px 7px;
+  font-size:12px; font-weight:600; line-height:1.25; white-space:nowrap; min-height:29px;
+  font-family:inherit; box-shadow:0 1px 4px #44220f2e;
+}
+.terrain-legend:after {content:'⇄';font-size:13px;color:#5f432a}
+.terrain-map[data-layer=rivers] .terrain-legend:before{border-top:3px solid #177271}
+.terrain-map[data-layer=compare] .terrain-legend:before{border-top:2px dashed #50345e;box-shadow:none}
+.terrain-legend:before {content:"";width:16px;border-top:2px dashed #a93724}
+.terrain-map[data-mode="basin"][data-layer=journey] .terrain-legend:before {
+  border-top:3px solid #efb54b; box-shadow:0 1px #985422,0 -1px #985422
+}
+.terrain-tools svg { display:block; width:21px; height:21px }
+.terrain-map .terrain-pin {
+  position:absolute; top:0; left:0; pointer-events:auto; appearance:none;
+  box-sizing:border-box; border:1px solid #6b512da3; border-radius:5px;
+  padding:2px 5px 2px 3px; margin:0; display:flex;
+  gap:4px; align-items:center; justify-content:center; cursor:pointer;
+  background:linear-gradient(115deg,#fff6da,#f6e3b9);
+  box-shadow:inset 0 0 0 1px #fff9dd, 0 3px 8px #2a251c44;
+  color:#1b3b34; font:700 15px/1.2 "Songti SC","STSong","SimSun",serif;
+  white-space:nowrap; text-align:center; touch-action:none; transition:none;
+}
+.terrain-map .terrain-pin[hidden]{display:none}
+.terrain-pin .terrain-number {
+  background:#295547; color:#fff7d8; display:grid; place-items:center;
+  font:600 13px/1 Georgia,serif; width:20px; height:20px; border-radius:50%;
+  flex:none;
+}
+.terrain-pin[data-cleared="1"] .terrain-number{background:#906520}
+.terrain-map .terrain-pin[aria-current="step"]{
+  color:#fff5cf; background:linear-gradient(145deg,#bb4627,#8e291a);
+  border-color:#6b271f; box-shadow:inset 0 0 0 1px #ffd799ac,0 4px 10px #491f124d; z-index:1;
+}
+.terrain-pin[aria-current="step"] .terrain-number{color:#852f1a;background:#ffe5ad}
+.terrain-map button:focus-visible {outline:3px solid #0c485b; outline-offset:2px}
+@media (hover:hover) {
+  .terrain-map .terrain-pin:hover {box-shadow:0 0 0 2px #ffe9ad,0 3px 7px #2a251c66}
+  .terrain-map .terrain-tools button:hover {color:#972f1d;background:#c3a35b25}
+}
+@media (max-width:700px) {
+  .terrain-map .terrain-pin { font-size:13px; padding:1px 3px; gap:3px}
+  .terrain-pin .terrain-number { width:17px; height:17px; font-size:12px}
+  .terrain-map .terrain-tools {bottom:8px; right:8px}
+  .terrain-map .terrain-north {top:8px; left:8px}
+}

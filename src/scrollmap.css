@@ -1,0 +1,66 @@
+/* Match the physical hitboxes in ScrollMap.fit. The token centre is the anchor
+   of each label. The button and calligraphy retain a constant size at any zoom. */
+#world[data-chart] .pin {
+  --t:34px; --a:50px; --f:18px; --title:16px; --space:10px;
+  width:58px; height:48px; gap:0;
+}
+#world[data-chart=phone] .pin {--t:28px;--a:42px;--f:17px;--title:14px;--space:8px;width:49px;height:45px}
+#world[data-chart=small] .pin {--t:24px;--a:34px;--f:14px;--title:13px;--space:6px;width:44px;height:44px}
+#world[data-chart] .token {
+  margin:0; width:var(--t);height:var(--t);font-size:var(--f);
+  background:radial-gradient(ellipse at 35% 15%,#42736a,#17423e 64%,#11302d);
+  border-color:#fff0be;box-shadow:0 0 0 1px #694420,0 3px 6px #27160891;
+}
+#world[data-chart] .passed .token {background:linear-gradient(135deg,#cc8929,#9c4924)}
+#world[data-chart] .active .token {
+  width:var(--a);height:var(--a);font-size:calc(var(--a)*.47);
+  background:radial-gradient(ellipse at 32% 8%,#ea6639,#a72e1d 66%,#6f1e12);
+  box-shadow:0 0 0 2px #a4612a,0 0 16px 6px #ffec9d,0 4px 9px #411b07;
+}
+#world[data-chart] .place {
+  position:absolute;left:50%;top:calc(50% + var(--t)*.5 + 5px);transform:translateX(-50%);
+  font-size:var(--title);letter-spacing:.02em;padding:3px var(--space) 4px;line-height:1.12;
+}
+#world[data-chart] .active .place {top:calc(50% + var(--a)*.5 + 4px)}
+#world[data-chart] .leg .edge {stroke:#53241ca1;stroke-width:4.5}
+#world[data-chart] .leg .gold {stroke:#fff3c1;stroke-width:3.55}
+#world[data-chart] .leg .trail {stroke:#b44123;stroke-width:2;stroke-dasharray:3.8 6}
+#world[data-chart] .leg:is(.lit,.witness,.current) .trail {stroke:#b52f13;stroke-width:3;stroke-dasharray:none}
+#world[data-chart] .leg:is(.lit,.witness,.current) .gold {stroke-width:5.4}
+#world[data-chart] .leg.current .trail {stroke-dasharray:100 101;animation:chart-reveal 1.05s cubic-bezier(.32,.07,.18,1) both}
+#world[data-chart] .leg:not(.current):not(.lit):not(.witness) {opacity:.64}
+#world[data-chart] .leg:not(.current) .edge {stroke-width:3;stroke:#68241565}
+#world[data-chart] .leg:not(.current) .gold {stroke-width:2.75;stroke:#fff6d3d9}
+#world[data-chart] .leg:not(.current) .trail {stroke-width:1.75;stroke-dasharray:3.5 5}
+#world[data-chart] .leg.current .gold {stroke-width:4.7}
+#world[data-chart] .leg.current .trail {stroke-width:2.4}
+#paths .leg .flight path {fill:#fff4b8;stroke:#943a1e;stroke-width:1.2;stroke-linejoin:round}
+#paths .leg .flight {animation:chart-flight 2.8s linear infinite}
+@keyframes chart-flight {0%,5%,97%,100%{opacity:0}20%,88%{opacity:1}}
+@keyframes chart-reveal {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+#paths .leg .spark {
+  stroke:#fff7b9;stroke-width:2.6;stroke-dasharray:7 93;
+  animation:chart-carry 2.8s linear infinite;
+}
+#paths :is(.chart-water,.chart-links) path {
+  stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;fill:none
+}
+#paths .chart-water .bank {stroke:#875219;stroke-width:6}
+#paths .chart-water .flow {stroke:#ffbf49;stroke-width:4}
+#paths .chart-water .light {stroke:#fffdc8;stroke-width:2.2;stroke-dasharray:12 35;animation:chart-stream 2s linear infinite}
+#paths .chart-links .under {stroke:#fdf1ca;stroke-width:3}
+#paths .chart-links .leader {stroke:#275247;stroke-width:1.3}
+#paths .chart-links circle {fill:#18463e;stroke:#fff1bb;stroke-width:1.75;vector-effect:non-scaling-stroke}
+#paths .chart-links .focused .leader {stroke:#a93519;stroke-width:1.7}
+#paths .chart-links .focused circle {fill:#b3381b}
+#paths .chart-names text {
+  text-anchor:middle;dominant-baseline:central;paint-order:stroke;
+  font-family:"STSong","Songti SC","SimSun",serif;font-weight:700;
+  fill:#143934;stroke:#fff3ca;stroke-width:3px;stroke-linejoin:round;
+  vector-effect:non-scaling-stroke;opacity:.82
+}
+#paths .chart-names text.water {fill:#0e565a}
+@keyframes chart-carry {to{stroke-dashoffset:-100}}
+@keyframes chart-stream {to{stroke-dashoffset:-47}}
+@media(prefers-reduced-motion:reduce){#paths :is(.spark,.light,.flight){display:none}}
+
