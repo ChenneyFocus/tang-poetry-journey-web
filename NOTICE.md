@@ -15,6 +15,6 @@
 - 使用 [Ma Shan Zheng](https://github.com/google/fonts/tree/main/ofl/mashanzheng) 的 WOFF 字形子集，版权归 Ma Shan Zheng Project Authors，适用 [SIL Open Font License 1.1](licenses/MaShanZheng-OFL.txt)。
 - 三维地形采用 Mapzen Terrain Tiles（USGS / NOAA 等）及 Natural Earth 水系、海陆数据。四期黄河下游方向为概化教学示意。古人出行的完整路线、具体建筑位置和每一处河曲均未作精确复原。
 - [742 年标注图](assets/journey/742-labeled.svg)采用 [Shibo77 底图](https://commons.wikimedia.org/wiki/File:742nian_Tang.svg)（CC0），该底图注明源自 [Yug 原作](https://commons.wikimedia.org/wiki/File:China,_742.svg)。本项目隐藏现代界线层，调整配色并新增中文标注、诗地和图例。此 SVG 单独按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 提供。十五道名称参校[湖南省文史研究馆资料](https://css.hunan.gov.cn/css/tslm/hxws/wssy/20190101/wssw_23mgc/202207/t20220713_27556976.html)。历史示意图只供课堂学习。
-- 朗读与旁白由本机 Microsoft Huihui 中文语音合成，存在古音、多音字与语气偏差。原创程序配乐《江山入梦》与五组交互音效在本项目内生成。正式传播前应核对语音再发行、地图及各项素材的使用范围，必要时替换为自录音轨并按平台要求标识合成内容。
+- 本版 320 首诗、22 段诗站导读、59 段人物故事及 4 段河史由 [Kokoro v1.1 中文模型](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 离线合成。音色与年龄感为艺术演绎，多音字、断句与语气可能有偏差。背景琴音《江山入梦》和交互音效由程序创作。
 
 

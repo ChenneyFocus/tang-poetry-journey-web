@@ -152,9 +152,9 @@
  }
  function readerLayer(id,panel=''){
   if(!poem(id))return;
-  const frame=document.createElement('iframe');
+  const frame=document.createElement('iframe');frame.allow='autoplay; fullscreen';
   frame.title='诗词图谱与诗文详读';frame.className='poemFrame';
-  frame.src='library.html?embed=1&from='+encodeURIComponent(ctx.station)+'#poem-'+id+(panel?'-'+panel:'');
+  frame.src='library.html?v=41&embed=1&from='+encodeURIComponent(ctx.station)+'#poem-'+id+(panel?'-'+panel:'');
   push({el:frame,frame,id,panel});frame.id='readerFrame'
  }
  function social(id,person){
@@ -211,7 +211,7 @@
   let detail='';
   if(link){
    const award=bookMark[s.selected];
-   detail='<article class="relationCard"><div class="connection"><small>'+link.kind+'</small><h3>'+link.a+' → '+link.b+'</h3>'+(link.textOnly?'':'<button id="hearLink">听故事</button>')+'</div>'+
+   detail='<article class="relationCard"><div class="connection"><small>'+link.kind+'</small><h3>'+link.a+' → '+link.b+'</h3>'+(link.textOnly&&!extended?'':'<button id="hearLink">听故事</button>')+'</div>'+
     '<strong>'+link.label+(award?'　✓ 已识人':'')+'</strong><p>'+link.story+'</p>'+
     '<div class="sourceText">据 '+link.source+(extended&&/^https?:/.test(link.url)?'　<a rel="noopener noreferrer" target="_blank" href="'+link.url+'">查阅出处 ↗</a>':'')+'</div>'+
     '<button id="followPerson">'+photo(friend)+'<span><b>'+friend+'　'+bio[friend].role+'</b>'+bio[friend].intro+'</span><em>›</em></button>'+
@@ -266,7 +266,7 @@
   });
   bind('#hearLink',b=>{
    if(audio){quiet();return}
-   audio=new Audio('assets/sounds/link-'+s.selected+'.mp3');const song=audio;
+   audio=new Audio('assets/sounds/link-'+s.selected+'.mp3?v=41');const song=audio;
    b.textContent='停止';song.onended=quiet;
    const fail=()=>{if(song===audio){quiet();b.textContent='请读文字'}};
    song.onerror=fail;song.play()?.catch(fail)

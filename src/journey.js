@@ -64,7 +64,7 @@ function haltStory(){
 function tellStory(advance){
  stopRead();haltStory();
  const code=String(poem().id).padStart(3,'0');
- narration.src='assets/sounds/journey-'+code+'.mp3';
+ narration.src='assets/sounds/journey-'+code+'.mp3?v=41';
  guiding=!!advance;
  if(advance){
   $('fly').innerHTML='停止'+icon('stop');
@@ -75,13 +75,13 @@ function tellStory(advance){
  }else if($('storyAudio'))$('storyAudio').innerHTML=icon('stop')+'停止';
  const s=stop(),h=HERITAGE[s.poem],p=poem(),caption=advance?$('narrative'):$('spoken');
  const parts=[(s.poem===40?'按晚年说，约759年':s.year)+'，'+s.place+'。'+p.author+'，《'+p.title+'》。',h.prelude,s.story,h.detail,s.insight,h.afterword].flatMap(t=>t.match(/[^。！？；]+[。！？；]?/g)||[t]);
- const weights=parts.map(t=>t.length+2),total=weights.reduce((a,b)=>a+b);
+ const cues=window.RECITALS?.['journey-'+code]?.starts||[];
  if(caption){
   caption.hidden=false;caption.textContent=parts[0];
   narration.ontimeupdate=()=>{
    if(!narration.duration)return;
-   let pos=total*narration.currentTime/narration.duration,i=0;
-   while(i<parts.length-1&&pos>weights[i])pos-=weights[i++];
+   let i=0;
+   while(i<parts.length-1&&narration.currentTime+.08>=cues[i+1])i++;
    if(caption.textContent!==parts[i])caption.textContent=parts[i]
   }
  }
@@ -246,7 +246,7 @@ function stopRead(){A.stopRead();reading=false;updateReading()}
 function read(){
  haltStory();if(reading){stopRead();return}
  const p=poem();
- const end=ok=>{reading=false;updateReading();if(!ok&&!document.hidden)msg('当前设备无法朗读，可在诗文细读中逐句赏读')};
+ const end=ok=>{reading=false;updateReading();if(!ok&&!document.hidden)msg('当前设备无法朗读，请在诗文细读中逐句赏读')};
  reading=A.read([p.title,p.author,...p.lines].join(' '),end,p.id,i=>{
   all('.litLine').forEach(x=>x.classList.remove('litLine'));
   const line=$('line'+i);
@@ -446,7 +446,7 @@ function relief(fromLesson=false){
   function period(i){
    if(!terrain||i>=r.eras.length){haltStory();return}
    era=i;show();$('eraVoice').textContent='停止';
-   narration.src='assets/sounds/era-'+era+'.mp3';
+   narration.src='assets/sounds/era-'+era+'.mp3?v=41';
    narration.onended=()=>period(i+1);
    const fail=()=>{if(narration.onerror){haltStory();msg('可点击年代，逐期阅读河道变迁')}};
    narration.onerror=fail;

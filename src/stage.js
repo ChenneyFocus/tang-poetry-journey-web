@@ -6,7 +6,7 @@ function createTheatre(surface,air){
  let gl=surface.getContext('webgl2',{alpha:false,antialias:false,powerPreference:'high-performance'});
  let w=1,h=1,pixel=1,frame=0,clock=0,prev=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,bitmap,record=null,poem=null;
  let turnX=0,turnY=0,aimX=0,aimY=0,mode=0,scatter=0,focus=[.5,.5],target=[.5,.5],zoom=0,zoomTo=0,manual=false,particles=[],motes=[],weather={},goals={},lastKey='',sky,field,art,program,vao;
- let magnify=1,desiredScale=1,depth,softDepth,view,grains,quality=1,navHeight=0;
+ let magnify=1,desiredScale=1,depth,softDepth,view,grains,goldInk,wash,mountedInk,mountedGold,quality=1,navHeight=0;
  const TAU=Math.PI*2,lerp=(a,b,k)=>a+(b-a)*k,wrap=(v,n)=>((v%n)+n)%n,unit=x=>Math.max(0,Math.min(1,x));
  const clamp=(x,l,r)=>Math.max(l,Math.min(x,r)),radian=Math.PI/180;
  let rng=5;const rand=()=>((rng=Math.imul(rng,1664525)+1013904223>>>0)/4294967296);
@@ -32,6 +32,7 @@ uniform float t;
 uniform float px;
 uniform ivec2 lattice;
 uniform sampler2D depthMap;
+uniform float reliefMix;
 uniform int pass;
 out vec2 uv;
 out float dist;
@@ -61,7 +62,7 @@ void main(){
   rnd=seed.xz;
  }
  vec2 h=textureLod(depthMap,uv,0.).rg;
- dist=mix(h.r,h.g,dust);
+ dist=mix(h.r,h.g,reliefMix);
  // Let a small share of grains settle behind the nearest surface. Looking
  // across the scroll reveals this volume in the occluded gaps of the relief.
  float side=0.;
@@ -77,17 +78,17 @@ void main(){
  if(pass==1){
   // Small groups of grains drift off the face of the relief. The front
   // remains registered to the painting as the pigment reassembles.
-  float halo=smoothstep(.875,1.,seed.z);
+  float halo=smoothstep(.948,1.,seed.z);
   float pulse=sin(3.14159*dust)*seed.y;
   float wind=t*.43+seed.x*6.28318;
-  p.z+=dust*(halo*.16+.004*(seed.z-.2))+.16*pulse;
-  p.xy+=(halo*.024*dust+pulse*.15)*vec2(sin(wind+uv.y*7.),cos(wind+uv.x*8.));
+  p.z+=dust*(halo*.104+.004*(seed.z-.2))+.14*pulse;
+  p.xy+=(halo*.012*dust+pulse*.12)*vec2(sin(wind+uv.y*7.),cos(wind+uv.x*8.));
   gain=(1.-halo*.71)*(1.-.24*side);
  }
  p.xz=vec2(axis.x*p.x+axis.y*p.z,-axis.y*p.x+axis.x*p.z);
  p.yz=vec2(axis.z*p.y-axis.w*p.z,axis.w*p.y+axis.z*p.z);
  pos=p;
- sight=vec3(axis.y,-axis.x*axis.w,axis.x*axis.z)*f-p;
+ sight=vec3(0.,0.,f)-p;
  float d=f-p.z;
  vec2 q=p.xy*f*lens.w/vec2(lens.x,1.)+center*d;
  gl_Position=vec4(q.x*2.-d,d-q.y*2.,.64*(d-f)-(pass==1?.008:0.),d);
@@ -101,12 +102,15 @@ precision highp float;
 precision highp int;
 uniform sampler2D ink;
 uniform vec4 rect;
+uniform vec4 axis;
 uniform float t;
 uniform float dust;
 uniform float water;
 uniform int card;
 uniform int pass;
 uniform float opacity;
+uniform int mounted;
+uniform vec2 uvPixels;
 in vec2 uv;
 in float dist;
 in vec2 rnd;
@@ -117,8 +121,18 @@ in vec3 sight;
 out vec4 color;
 const vec3 lacquer=vec3(.014,.061,.079);
 const vec3 luma=vec3(.26,.63,.11);
+// Extend only the low spatial frequencies of the paint into the silk above
+// and below the scroll. No repeated horizon or mirrored figures in the margins.
+vec3 silk(vec2 st){
+ float v=clamp(st.y,0.,1.);
+ float away=abs(st.y-v);
+ vec3 band=textureLod(ink,vec2(clamp(st.x,.015,.985),mix(.055,.945,v)),5.1).rgb;
+ vec3 tone=mix(band,vec3(.62,.425,.195)*dot(band,luma),dust*.38);
+ return lacquer+tone*mix(.50,.28,v)*exp(-5.45*away);
+}
 void main(){
  if(pass==2){
+  if(mounted==1){color=vec4(silk(uv),1.);return;}
   // Soft wash behind the edges of the turning sheet.
   vec3 wash=textureLod(ink,clamp(uv,.008,.992),5.).rgb;
   vec3 haze=vec3(.015,.044,.047)*exp(-4.*abs(uv.y-.52));
@@ -134,21 +148,23 @@ void main(){
   vec3 rgb=textureLod(ink,uv,0.).rgb;
   float lum=dot(rgb,luma);
   float ridge=abs(lum-dot(textureLod(ink,uv+dp*vec2(1.8,-1.35),0.).rgb,luma));
-  float flash=pow(max(0.,sin(6.28318*rnd.x+t*.9+12.*uv.x+7.*uv.y)),14.)*smoothstep(.72,.98,rnd.y);
+  float flash=pow(max(0.,sin(6.28318*rnd.x+t*.9+12.*uv.x+7.*uv.y)),18.)*smoothstep(.86,.999,rnd.y);
   float lit=smoothstep(.12,.88,lum+.33*ridge);
   float gild=smoothstep(.21,.57,lum+ridge*.45+(rnd.x-.5)*.23+rgb.r*.17-rgb.b*.15);
   vec3 pigment=mix(vec3(.055,.33,.343),vec3(.97,.56,.18),gild);
   pigment=mix(pigment,vec3(1.,.89,.61),lit*.84);
   float core=exp(-16.*d2);
   float falloff=(.26+.74*core)*(1.-smoothstep(.06,.25,d2));
-  float a=(.095+.275*lum+.91*ridge+1.12*flash)*(.26+1.22*rnd.x)*gain;
+  // Retain a few real sparks above the sheet. Leave the wide, even
+  // surfaces alone instead of covering skies and faces in white noise.
+  float a=(.02+.092*lum+.36*ridge+.42*flash)*(.24+.89*rnd.x)*gain;
   color=vec4(pigment*falloff*a*opacity*edge*smoothstep(.02,.63,dust),1.);
   return;
  }
  vec3 rgb=texture(ink,uv).rgb;
  float lum=dot(rgb,luma);
  vec3 avg=(texture(ink,uv+vec2(dp.x,0.)).rgb+texture(ink,uv-vec2(dp.x,0.)).rgb+texture(ink,uv+vec2(0.,dp.y)).rgb+texture(ink,uv-vec2(0.,dp.y)).rgb)*.25;
- rgb=clamp(rgb+.44*(rgb-avg),0.,1.);
+ rgb=clamp(rgb+.29*(rgb-avg),0.,1.);
  if(card==0){
   rgb=clamp((rgb-.42)*1.09+.42,0.,1.);
   rgb=mix(vec3(lum),rgb,1.10);
@@ -171,20 +187,38 @@ void main(){
  // Retain the contour and distant fog under the point field, without painting
  // long false walls between the depth layers at very oblique angles.
  vec3 normal=normalize(cross(dFdx(pos),dFdy(pos)));
- float detail=dot(abs(rgb-avg),luma);
- float light=.56+.44*abs(dot(normal,normalize(vec3(.23,-.54,.81))));
- vec3 patina=mix(vec3(.055,.275,.255),vec3(.96,.59,.21),smoothstep(.25,.76,lum));
+ float oblique=smoothstep(.06,.42,length(axis.yw));
+ float light=.89+.11*abs(dot(normal,normalize(vec3(.23,-.54,.81))));
+ // A continuous jade-to-amber underpainting carries the drawing at any
+ // distance. The pigment keeps the dark calligraphic marks and warm whites.
+ vec3 patina=mix(vec3(.018,.070,.097),vec3(.085,.31,.314),smoothstep(.0,.37,lum));
+ patina=mix(patina,vec3(.90,.635,.293),smoothstep(.26,.68,lum));
+ patina=mix(patina,vec3(1.,.916,.67),smoothstep(.62,.97,lum));
  // On steep sides interpolate a soft pigment wash, never stretch the face
  // texture into streaks or leave a black gap between two sharp depth layers.
  float facing=abs(dot(normal,normalize(sight)));
- float coverage=smoothstep(.025,.48,facing);
+ // A steep depth jump can pull one texel across dozens of pixels at
+ // oblique angles. Measure the inverse area stretch and wash those facets
+ // in nearby pigment, leaving unmagnified brush strokes untouched.
+ vec2 dx=dFdx(uv)*uvPixels,dy=dFdy(uv)*uvPixels;
+ float density=abs(dx.x*dy.y-dx.y*dy.x);
+ float face=smoothstep(.018,.22,facing)*smoothstep(.16,.66,density);
+ float coverage=mix(1.,face,oblique);
  vec3 broad=textureLod(ink,uv+vec2(.038,-.052)*(dist-.38),5.).rgb;
  float shade=dot(broad,luma);
  float fleck=fract(52.982*fract(dot(pos.xy+vec2(pos.z,-pos.z),vec2(79.91,255.31))));
  vec3 side=mix(vec3(.039,.205,.195),vec3(.78,.45,.15),smoothstep(.1,.82,shade));
- side=side*(.18+.46*shade)*(.65+.85*fleck)+broad*.17;
- vec3 gilding=patina*(lum*.58+detail*2.25)*light+rgb*.28;
- vec3 base=mix(broad*.72+lacquer,rgb,smoothstep(.035,.19,facing));
+ vec3 nearWash=textureLod(ink,uv,3.1).rgb;
+ side=side*(.25+.45*shade)*(.93+.14*fleck)+nearWash*.41;
+ float crest=smoothstep(.014,.195,dot(rgb-avg,luma));
+ vec3 gilding=mix(patina,rgb,.29)*mix(1.,light,oblique)+vec3(.121,.078,.019)*crest;
+ vec3 base=mix(nearWash*.84+lacquer,rgb,coverage);
+ if(mounted==1){
+  float front=smoothstep(0.,.057,uv.y)*(1.-smoothstep(.897,1.,uv.y));
+  float fade=front*smoothstep(0.,.023,min(uv.x,1.-uv.x));
+  vec3 paint=mix(base,mix(side,gilding,coverage),smoothstep(.01,.94,dust));
+  color=vec4(fade>.999?paint:mix(silk(uv),paint,fade),1.);return;
+ }
  if(rect.x>0.)base=mix(textureLod(ink,vec2(.008,uv.y),5.).rgb*.49+lacquer,base,smoothstep(0.,.095,uv.x));
  if(rect.y+rect.w<.98)base=mix(base,lacquer,smoothstep(.865,1.,uv.y));
  color=vec4(mix(base,lacquer+mix(side,gilding,coverage)*edge,smoothstep(.01,.94,dust)),1.);
@@ -200,7 +234,7 @@ void main(){
   const make=(type,values)=>{let b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,values,gl.STATIC_DRAW)};
   make(gl.ARRAY_BUFFER,new Float32Array(vertices));make(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices));
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  sky={};for(let key of ['rect','axis','center','lens','dust','t','px','depthMap','pass','lattice','opacity','ink','water','card'])sky[key]=gl.getUniformLocation(program,key);
+  sky={};for(let key of ['rect','axis','center','lens','dust','t','px','depthMap','pass','lattice','opacity','ink','water','card','mounted','reliefMix','uvPixels'])sky[key]=gl.getUniformLocation(program,key);
   function texture(index,loc){
    const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0+index);gl.bindTexture(gl.TEXTURE_2D,tex);
    for(let arg of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,arg,gl.CLAMP_TO_EDGE);
@@ -237,15 +271,18 @@ void main(){
  function sizing(){
   w=air.clientWidth;h=air.clientHeight;if(!w||!h)return;
   navHeight=main.querySelector('header').offsetHeight;
-  pixel=Math.min(2,devicePixelRatio,Math.sqrt(3600000/(w*h)));
-  air.width=w*pixel;air.height=h*pixel;c.setTransform(pixel,0,0,pixel,0,0);
+  // Keep retina phones at their real backing resolution. An area cap
+  // bounds memory use when rotating to a large tablet or desktop display.
+  pixel=Math.min(innerWidth<=760?3:2,devicePixelRatio||1,Math.sqrt(3600000/(w*h)));
+  air.width=Math.round(w*pixel);air.height=Math.round(h*pixel);
+  c.setTransform(air.width/w,0,0,air.height/h,0,0);
   surface.width=air.width;surface.height=air.height;
   if(gl)gl.viewport(0,0,surface.width,surface.height);
   paint()
  }
  new ResizeObserver(sizing).observe(air);
- // Smooth only the textured relief. The clean discontinuities remain in
- // the gold pass, where the silhouette is represented by individual grains.
+ // Keep both the measured field and its low-pass surface. As the camera
+ // turns, ease into the smoother field before a depth seam becomes a wall.
  function smoothField(source){
   const tmp=new Float32Array(source.length),dest=new Uint8Array(source.length);
   const coeff=[1,4,7,10,7,4,1];
@@ -259,38 +296,73 @@ void main(){
   }
   return dest
  }
+ // Limit the slope of the oblique surface in both directions. A near tree
+ // against a far sky can otherwise pull one texel into a long horizontal
+ // smear. The midline of the lower and upper slope envelopes preserves the
+ // large-scale relief without favouring either foreground or background.
+ function turnField(source){
+  const value=smoothField(source),low=value.slice(),high=value.slice();
+  const n=value.length;
+  function extend(i,j){
+   low[i]=Math.min(low[i],low[j]+3);
+   high[i]=Math.max(high[i],high[j]-3)
+  }
+  for(let i=0;i<n;i++){
+   if(i%210)extend(i,i-1);
+   if(i>=210)extend(i,i-210)
+  }
+  for(let i=n-1;i>=0;i--){
+   if(i%210<209)extend(i,i+1);
+   if(i+210<n)extend(i,i+210);
+   value[i]=(low[i]+high[i]+1)>>1
+  }
+  return smoothField(value)
+ }
  function camera(){
   const ratio=bitmap.width/bitmap.height,aspect=w/h,mobile=h<innerHeight*.75;
   const top=mobile?clamp(navHeight/h-.01,0,.29):0;
-  // At the closest reading distance the landscape is full bleed. Pulling back
-  // in gold mode lets a portrait phone reveal both ends of a wide scroll.
+  // A widescreen plate cannot fill a portrait display without losing most
+  // of its story. Mount it between the controls and the caption instead.
+  // Large-format paintings may occupy more of the height. Smaller ones
+  // keep a wider field of view. Both modes share the same initial framing.
+  const mounted=isPure()&&aspect<.94&&ratio>aspect*1.25;
   const cover=Math.max(1,ratio*(1-top)/aspect);
-  const dw=lerp(cover*1.046,Math.min(2.05,cover*1.03),scatter);
+  const limit=lerp(1.30,1.58,unit((bitmap.width/w-1.3)/.7));
+  const dw=mounted?clamp(ratio*.595/aspect,1.045,limit):lerp(cover*1.046,Math.min(2.05,cover*1.03),scatter);
   const dh=dw*aspect/ratio;
   const tracking=moments[poem.id]||![11,18,20,89].includes(poem.id);
   const [fx,fy]=tracking?focus:record.focalUV||[.61,.5];
   // When the poet turns from the figure to a lamp or moon on the left,
   // move the subject clear of the typeset verse. Extend the ink underneath.
   const shift=moments[poem.id]&&!mobile&&!isPure()?unit((.515-fx)*3.2)*.42:0;
-  const rx=clamp((aspect<.82?.5:mobile?.54:.65)-fx*dw,1.015-dw,shift-.015);
+  const anchor=mounted&&poem.id===101?clamp(fx,.60,.71):fx;
+  const rx=clamp((mounted||aspect<.82?.5:mobile?.54:.65)-anchor*dw,1.015-dw,shift-.015);
   const baseY=dh<1.03-top?(1+top-dh)*.5:clamp((mobile?.46:.49)+top*.5-fy*dh,1.015-dh,top-.015);
   // Low subjects (a departing boat, the needle or a pouch) must clear
   // the mobile action bar. The upper moon should clear the desktop header.
   const trim=tracking&&!isPure()?(mobile?-unit((fy-.5)*3.45)*.245:unit((.31-fy)*7)*navHeight/h*.84):0;
-  const ry=baseY+trim*(1-scatter*.34);
+  let ry=mounted?.396-dh*.5+(.5-fy)*.048:baseY+trim*(1-scatter*.34);
+  if(mobile&&poem.id===101){
+   // Keep the small departing sail above the caption controls on short screens.
+   const bottom=innerHeight<711?.584:.635;
+   ry=lerp(ry,Math.min(ry,bottom-.77*dh),unit((fy-.5)*9))
+  }
   const yaw=turnX*radian,pitch=turnY*radian;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const cx=lerp(clamp(rx+focus[0]*dw,.3,.83),mobile||isPure()?.5:.625,scatter),cy0=lerp(clamp(ry+focus[1]*dh,.23,.78),.50,scatter);
-  const fit=1+(.52*Math.abs(sy)+.39*Math.abs(sp))*(1-scatter);
-  return {rx,ry,dw,dh,cy,sy,cp,sp,cx,cy0,aspect,f:2.17+.16*aspect,
+  const cx=mounted?.5:lerp(clamp(rx+focus[0]*dw,.3,.83),mobile||isPure()?.5:.625,scatter);
+  const cy0=mounted?.396:lerp(clamp(ry+focus[1]*dh,.23,.78),.50,scatter);
+  const fit=1+(.52*Math.abs(sy)+.39*Math.abs(sp))*(mounted?.18:1)*(1-scatter);
+  const tilt=unit((Math.hypot(sy,sp)-.045)/.285);
+  const depthBlend=scatter*.74*(1-tilt*tilt*(3-2*tilt));
+  return {mounted,depthBlend,rx,ry,dw,dh,cy,sy,cp,sp,cx,cy0,aspect,f:2.17+.16*aspect,
           elevation:lerp(.33,.65,scatter)*Math.min(1,dh),
-          scale:fit*magnify*(1+zoom*.72*(1-scatter))}
+          scale:fit*magnify*(1+zoom*(mounted?.24:.72)*(1-scatter))}
  }
  function sample(x,y){
   const u=clamp(x*210-.5,0,209),v=clamp(y*128-.5,0,127),i=Math.floor(u),j=Math.floor(v);
   const l=210*j+i,r=l+(i<209?1:0),d=j<127?210:0;
   const bilinear=field=>lerp(lerp(field[l],field[r],u-i),lerp(field[l+d],field[r+d],u-i),v-j)/255;
-  return lerp(bilinear(softDepth),bilinear(depth),scatter)
+  return lerp(bilinear(softDepth),bilinear(depth),view.depthBlend)
  }
  function project(u,v,z=sample(u,v),lift=0){
   const {rx,ry,dw,dh,cy,sy,cp,sp,cx,cy0,aspect,f,elevation,scale}=view;
@@ -314,9 +386,70 @@ void main(){
   }
   return points
  }
+ // Build the fallback tone from the same UVs as the colour image. This is
+ // cached once per poem and is never read back during a drag or animation.
+ function makeGold(){
+  const img=document.createElement('canvas'),k=Math.min(1,1500/bitmap.width);
+  img.width=Math.round(bitmap.width*k);img.height=Math.round(bitmap.height*k);
+  const ctx=img.getContext('2d',{willReadFrequently:true});
+  ctx.drawImage(bitmap,0,0,img.width,img.height);
+  let pixels;
+  try{pixels=ctx.getImageData(0,0,img.width,img.height)}catch{return bitmap}
+  const rgba=pixels.data;
+  function step(a,b,x){let u=unit((x-a)/(b-a));return u*u*(3-2*u)}
+  const palette=Array.from({length:256},(_,i)=>{
+   let x=i/255;
+   return [5,18,25].map((v,ch)=>{
+    v=lerp(v,[22,79,80][ch],step(0,.37,x));
+    v=lerp(v,[230,162,75][ch],step(.26,.68,x));
+    return lerp(v,[255,234,171][ch],step(.62,.97,x))
+   })
+  });
+  for(let i=0;i<rgba.length;i+=4){
+   const tone=palette[Math.round(rgba[i]*.26+rgba[i+1]*.63+rgba[i+2]*.11)];
+   for(let ch=0;ch<3;ch++)rgba[i+ch]=lerp(tone[ch],rgba[i+ch],.29)
+  }
+  ctx.putImageData(pixels,0,0);return img
+ }
+ // Feather the plate itself, so that its ends stay soft even when the
+ // perspective camera tilts and a horizontal mask would cut across the art.
+ function mountImage(src){
+  const plate=document.createElement('canvas');plate.width=src.width;plate.height=src.height;
+  const ctx=plate.getContext('2d');ctx.drawImage(src,0,0);
+  ctx.globalCompositeOperation='destination-in';
+  for(const [x,y,first,last] of [[0,plate.height,.057,.897],[plate.width,0,.023,.977]]){
+   const fade=ctx.createLinearGradient(0,0,x,y);
+   fade.addColorStop(0,'transparent');fade.addColorStop(first,'black');
+   fade.addColorStop(last,'black');fade.addColorStop(1,'transparent');
+   ctx.fillStyle=fade;ctx.fillRect(0,0,plate.width,plate.height)
+  }
+  ctx.globalCompositeOperation='destination-over';ctx.fillStyle='#0b2022';
+  ctx.fillRect(0,0,plate.width,plate.height);return plate
+ }
+ function margins(){
+  if(!wash){
+   wash=document.createElement('canvas');wash.width=18;wash.height=2;
+   const ctx=wash.getContext('2d');
+   for(let i=0;i<2;i++)ctx.drawImage(bitmap,0,i*bitmap.height*.9,bitmap.width,bitmap.height*.1,0,i,18,1)
+  }
+  c.save();c.globalAlpha=.32;c.drawImage(wash,0,0,w,h);
+  const silk=c.createLinearGradient(0,0,0,h);
+  silk.addColorStop(0,'#05151b66');silk.addColorStop(.5,'#05151b00');silk.addColorStop(.88,'#05151bef');
+  c.globalAlpha=1;c.fillStyle=silk;c.fillRect(0,0,w,h);c.restore()
+ }
  function canvasRelief(){
   c.save();c.fillStyle='#06181d';c.fillRect(0,0,w,h);
-  const {rx,ry,dw,dh}=view;
+  const {rx,ry,dw,dh,mounted,scale,cx,cy0}=view;
+  if(mounted)margins();
+  if(scatter>.01&&!goldInk)goldInk=makeGold();
+  if(mounted&&!mountedInk)mountedInk=mountImage(bitmap);
+  if(mounted&&goldInk&&!mountedGold)mountedGold=mountImage(goldInk);
+  function stamp(x,y,dw,dh){
+   if(scatter<.999)c.drawImage(mounted?mountedInk:bitmap,x,y,dw,dh);
+   if(scatter>.01){
+    c.globalAlpha=scatter;c.drawImage(mounted?mountedGold:goldInk,x,y,dw,dh);c.globalAlpha=1
+   }
+  }
   // Piecewise affine triangles rather than axis-aligned tiles. The geometry
   // and all interactive targets use the same pinhole projection as WebGL.
   const cols=34,rows=20,verts=[];
@@ -331,9 +464,12 @@ void main(){
    c.closePath();c.clip();
    c.translate(a.x,a.y);
    c.transform((b.x-a.x)/(b.u-a.u),(b.y-a.y)/(b.u-a.u),(d.x-a.x)/(d.v-a.v),(d.y-a.y)/(d.v-a.v),0,0);
-   c.drawImage(bitmap,-a.u,-a.v);c.restore()
+   stamp(-a.u,-a.v,bitmap.width,bitmap.height);c.restore()
   }
-  if(Math.abs(turnX)+Math.abs(turnY)<.05&&Math.abs(view.scale-1)<.002)c.drawImage(bitmap,rx*w,ry*h,dw*w,dh*h);
+  if(Math.abs(turnX)+Math.abs(turnY)<.05){
+   c.imageSmoothingQuality='high';
+   stamp(w*(cx+(rx-cx)*scale),h*(cy0+(ry-cy0)*scale),dw*w*scale,dh*h*scale)
+  }
   else{
    let cells=[];
    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
@@ -345,21 +481,21 @@ void main(){
   }
   if(scatter>.01){
    if(!grains)grains=sampleGrains();
-   c.globalAlpha=scatter*.80;c.fillRect(0,0,w,h);
+   c.globalAlpha=scatter*.045;c.fillRect(0,0,w,h);
    c.globalCompositeOperation='screen';
    const palette=['#124145','#287b76','#96622c','#e19238','#f0b75f','#ffde86','#fff3c2'];
-   const size=Math.max(1.5,w*dw/288*.6)*view.scale;
+   const size=clamp(w*dw/288*.55*view.scale,.92,1.68);
    for(const p of grains){
     if(p.tone<.11&&p.seed<.45)continue;
     const [x,y]=project(p.u,p.v,p.z,p.size>.9?p.seed*.12:0);
     if(x<0||x>1||y<0||y>1)continue;
     const r=size*(.34+p.size*.52);
-    c.globalAlpha=scatter*(.26+.64*p.tone)*(.8+.2*Math.sin(clock+p.seed*63));
+    c.globalAlpha=scatter*(.048+.212*p.tone)*(.71+.29*Math.sin(clock+p.seed*63));
     c.fillStyle=palette[Math.min(6,Math.floor((p.tone+.11*p.seed)*7))];
     c.fillRect(x*w-r*.5,y*h-r*.5,r,r)
    }
   }
-  if(ry+dh<.98){
+  if(!mounted&&ry+dh<.98){
    c.globalCompositeOperation='source-over';c.globalAlpha=1;
    const wash=c.createLinearGradient(0,(ry+dh*.86)*h,0,(ry+dh)*h);
    wash.addColorStop(0,'#06181d00');wash.addColorStop(1,'#06181d');
@@ -374,7 +510,9 @@ void main(){
   gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.uniform4f(sky.rect,rx,ry,dw,dh);gl.uniform4f(sky.axis,cy,sy,cp,sp);
   gl.uniform4f(sky.lens,aspect,f,elevation,scale);gl.uniform2f(sky.center,cx,cy0);
-  gl.uniform1f(sky.t,clock);gl.uniform1f(sky.dust,scatter);
+  gl.uniform1f(sky.t,clock);gl.uniform1f(sky.dust,scatter);gl.uniform1i(sky.mounted,view.mounted?1:0);
+  gl.uniform1f(sky.reliefMix,view.depthBlend);
+  gl.uniform2f(sky.uvPixels,surface.width*dw*scale,surface.height*dh*scale);
   gl.uniform1i(sky.card,record.hero?poem.id:0);gl.uniform1f(sky.water,weather.water||0);
   if(rx>0||ry>0||scatter>.01||Math.abs(turnX)+Math.abs(turnY)>2){
    gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);gl.uniform1i(sky.pass,2);
@@ -388,7 +526,7 @@ void main(){
    const ratio=bitmap.width/bitmap.height,cap=w<760?342000:1080000;
    const nx=Math.round(Math.sqrt(clamp(surface.width*surface.height*dw*dh*.92,138000,cap)*quality*ratio));
    const ny=Math.round(nx/ratio);
-   const px=surface.width*dw*1.76/nx*scale;
+   const px=Math.min(pixel*1.38,surface.width*dw*1.37/nx*scale);
    gl.bindVertexArray(null);gl.uniform1i(sky.pass,1);gl.uniform2i(sky.lattice,nx,ny);
    gl.uniform1f(sky.px,px);gl.uniform1f(sky.opacity,clamp(1.28-.37*Math.abs(sy),.67,1.28));
    gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_COLOR);
@@ -770,7 +908,7 @@ void main(){
   if(bitmap)bitmap.close();
   bitmap=map;record=item;poem=p;skyPins=onPins;clock=0;
   if(!item.depth)item.depth=Uint8Array.from(atob(item.z),s=>s.charCodeAt(0));
-  depth=item.depth;softDepth=smoothField(depth);grains=null;late=0;resetView(true);upload();
+  depth=item.depth;softDepth=turnField(depth);grains=goldInk=wash=mountedInk=mountedGold=null;late=0;resetView(true);upload();
   rng=p.id*707;let particle=()=>({u:rand(),v:rand(),z:rand(),a:rand()*TAU});
   particles=Array.from({length:400},particle);motes=Array.from({length:w>820?157:82},particle);
   cue(0);weather={...goals};focus=target.slice();zoom=0;paint();wake();return true

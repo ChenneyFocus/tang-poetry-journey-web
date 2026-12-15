@@ -292,7 +292,7 @@ on('routes',()=>{
 function world(){
  const y=!stage.mode;
  stage.setMode(+y);root.classList.toggle('cloud',y);check('world',y);$('world').querySelector('span').textContent=y?'原景':'金砂';
- if(y)toast('拖动转景 · 双指或滚轮缩放 · 双击复位')
+ if(y&&matchMedia('(pointer:fine) and (min-width:1025px)').matches)toast('拖动转景 · 双指或滚轮缩放 · 双击复位')
 }
 on('atlas',()=>graphPage(p?.id||2));on('world',world);
 function pure(){
@@ -308,12 +308,13 @@ function settings(){
  const line=(label,name,fn)=>{
   let row=add('div','','split');row.append(tag('span','',label),button(name,()=>{fn();settings()}))
  };
+ if(track)line(track.voice+' · '+track.scene,voice?'朗读已开':'静读',()=>$('voice').click());
  line('逐字拼音',$('lines').classList.contains('phon')?'显示':'关闭',togglePy);
  line('动态视角与粒子',stage.active?'开启':'静止',()=>{stage.motion(!stage.active);root.classList.toggle('still',!stage.active)});
  line('播放方式',['读完暂停','单首循环','选集连播'][loop],()=>$('loop').click());
  line('当前选集',(routeName||'全部')+' · '+queue.length+' 首　重置',()=>{resetList();$('prev').disabled=$('next').disabled=false});
- add('h3','赏读手记');add('p','空格播放，左右键换诗，上下键切句。P 开关拼音，K 看图谱，G 看金砂，I 入画，F 全屏，/ 搜索。播放时的琴音按五声音阶实时合成。朗读使用系统普通话语音，多音字可能存在偏差。');
- add('small','宽幅新画与程序山水均为意境创作。'+(stage.gl?'当前使用 WebGL 2。':'当前使用兼容画布。'));
+ add('h3','赏读手记');add('p','空格播放，左右键换诗，上下键切句。P 开关拼音，K 看图谱，G 看金砂，I 入画，F 全屏，/ 搜索。播放时的琴音按五声音阶实时合成。朗读由本地神经语音合成，声线随诗境变化。轻点诗句，从这一句起听。多音字及语气可与老师的示范对照。');
+ add('small','画卷与山水均为意境创作。'+(stage.gl?'当前使用 WebGL 2。':'当前使用兼容画布。'));
  add('h3','本卷出处');add('small','唐诗、小传参校 ').append(ref('https://github.com/chinese-poetry/chinese-poetry','chinese-poetry'),'。细读为编者赏读，点图谱可核对诗句、编选分组和词频。')
 }
 async function full(){
@@ -370,7 +371,7 @@ if(!readerEmbedded){
   historyReturn=false;enterPage()
  })
 }
-for(let id of ['voice','music','loop'])check(id,false);
+for(let id of ['music','loop'])check(id,false);check('voice',voice);
 root.classList.toggle('still',!stage.active);enterPage();
 const gesture=[
  ['风|吹|凉|寒|冷','把手放在脸颊旁，轻轻吹一口气。读到“$”时让手也动起来。'],

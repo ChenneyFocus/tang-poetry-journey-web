@@ -42,11 +42,13 @@ const add=(name,s,cls='')=>{const el=tag(name,cls,s);inner.append(el);return el}
 const button=(s,fn,cls='')=>{let b=tag('button',cls,s);b.onclick=fn;return b};
 const txt=(id,s)=>$(id).textContent=s,check=(id,y)=>$(id).setAttribute('aria-pressed',!!y),on=(id,f)=>$(id).onclick=f;
 const number=n=>String(n).padStart(3,'0'),fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>('0'+n).slice(-2)).join(':');
-let timer;function toast(s){txt('message',s);$('message').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('message').classList.remove('on'),2400)}
+let timer;
+function clearToast(){clearTimeout(timer);$('message').classList.remove('on');txt('message','')}
+function toast(s){txt('message',s);$('message').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('message').classList.remove('on'),2400)}
 const embedded={};
 function scene(id){return PoemPaint.scene(id)}
 function decodeScene(r){return PoemPaint.image(r)}
-let queue=all,p=null,index=0,syllable=-1,playing=false,pos=0,starts=[],duration=0,fps,prevT,rate=1,loop=0,voice=false,music=false;
+let queue=all,p=null,index=0,syllable=-1,playing=false,pos=0,starts=[],duration=0,fps,prevT,rate=1,loop=0,voice=true,music=false;
 let curScene='',curPlace='',routeName='',panel='',loading=0,activeArt=null,sequence=0;
 const storeKey='tang-poetry.library.faves';
 let faves=new Set();try{faves=new Set(JSON.parse(localStorage.getItem(storeKey)||'[]'))}catch{}
@@ -87,7 +89,8 @@ function lineCenter(smooth=true){
  v.scrollTo({top:dest,behavior:near&&smooth&&stage.active?'smooth':'instant'})
 }
 function type(){
- let word=p.lines[index],i=Math.min(word.length-2,Math.floor((pos-starts[index])/(starts[index+1]-starts[index])*(word.length-.5)));
+ const stamps=track?.ticks[index];
+ let word=p.lines[index],i=stamps?stamps.reduce((n,t,k)=>pos>=t?k:n,-1):Math.min(word.length-2,Math.floor((pos-starts[index])/(starts[index+1]-starts[index])*(word.length-.5)));
  if(syllable===i)return;
  $('lines').querySelector('.lit')?.classList.remove('lit');syllable=i;
  if(i>=0&&playing)$('lines').children[index].children[i]?.classList.add('lit')
@@ -95,7 +98,7 @@ function type(){
 function drawLine(i,scroll=true){
  const list=$('lines');
  list.querySelector('.current')?.classList.remove('current');list.querySelector('[aria-current]')?.removeAttribute('aria-current');
- index=i;syllable=-1;
+ list.querySelector('.lit')?.classList.remove('lit');index=i;syllable=-1;
  let l=list.children[i];l.classList.add('current');l.setAttribute('aria-current','true');txt('shortLine',p.lines[i]);
  if(stage.id===p.id)stage.cue(i,curScene,curPlace);
  lineCenter(scroll);if(playing)lineAudio();
@@ -118,6 +121,11 @@ function populate(){
   });
   lines.append(b);duration+=Math.max(2.8,(s.length-1)*.54+1.3);starts.push(duration)
  });
+ track=window.RECITALS?.[number(p.id)];
+ if(track&&track.starts.length===p.lines.length){
+  duration=track.duration;starts=[...track.starts,duration]
+ }else track=null;
+ updateVoice();
  const stop=$('stops');stop.replaceChildren();
  if(p.lines.length<=24)for(let t of starts.slice(1,-1)){
   let x=tag('b');x.style.left=t/duration*100+'%';stop.append(x)
@@ -127,7 +135,7 @@ function populate(){
 }
 async function openPoem(n,resume=false){
  if(!byId(n))return;
- const id=++loading;pause();root.classList.add('loading');
+ const id=++loading;pause();clearToast();root.classList.add('loading');
  try{
   const [r]=await Promise.all([scene(n),new Promise(ok=>setTimeout(ok,!p||!stage.active?0:180))]);
   if(id!==loading)return;
@@ -160,10 +168,10 @@ function togglePy(){
  lineCenter(false)
 }
 on('pinyin',togglePy);
-let ac,bus,notes,spoken=false,timeout,voiceId=0;
+let ac,bus,notes;
 function audioStart(){
  try{
-  ac=ac||new AudioContext();
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
   if(!bus){bus=ac.createGain();bus.gain.value=.19;bus.connect(ac.destination)}
   if(ac.state==='suspended')ac.resume()
  }catch{toast('当前浏览器不支持琴音');music=false}
@@ -184,31 +192,78 @@ function chord(){
  pluck(scale[k],0,.74);pluck(scale[k+3],.22,.60);
  if(playing)notes=setTimeout(()=>pluck(scale[k+5],0,.38),1400/rate)
 }
-function reader(){return window.speechSynthesis?.getVoices().find(v=>v.localService&&/^zh[-_](Hans|CN)(?:$|[-_])/i.test(v.lang))}
-function clearSound(){
- clearTimeout(notes);clearTimeout(timeout);voiceId++;
- if(spoken)window.speechSynthesis?.cancel();spoken=false
+// The same element survives seeking, toggles, and playlist changes in mobile WebViews.
+const recital=document.createElement('audio');
+recital.preload='none';
+recital.setAttribute('playsinline','');
+recital.setAttribute('webkit-playsinline','');
+recital.setAttribute('aria-hidden','true');
+document.body.append(recital);
+let track=null,sessionId=0,queuedTime=null,bufferHint;
+function bufferState(waiting){
+ clearTimeout(bufferHint);
+ $('play').removeAttribute('aria-busy');
+ if(waiting)bufferHint=setTimeout(()=>{
+  if(playing&&voice&&recital.readyState<3)$('play').setAttribute('aria-busy','true')
+ },480)
 }
-function speak(){
- let v=reader();if(!v){voice=false;check('voice',false);toast('本机没有可用的普通话语音，仍可看拼音跟读');return}
- let utter=new SpeechSynthesisUtterance(p.lines[index]),id=++voiceId;
- utter.onboundary=e=>{
-  if(id!==voiceId||!playing||e.name!=='word'||e.charIndex>=p.py[index].length)return;
-  const portion=e.charIndex/p.py[index].length;
-  pos=starts[index]+portion*(starts[index+1]-starts[index]);progress()
- };
- utter.lang=v.lang;utter.voice=v;utter.rate=.73*rate;spoken=true;
- utter.onend=()=>{if(id===voiceId)spoken=false};
- utter.onerror=()=>{if(id===voiceId){spoken=voice=false;check('voice',false);toast('普通话语音无法启动，继续逐字赏读')}};
- window.speechSynthesis.speak(utter);
- timeout=setTimeout(()=>{if(id===voiceId&&spoken){clearSound();toast('朗读超时，已继续播放')}},15000)
+recital.addEventListener('waiting',()=>bufferState(true));
+recital.addEventListener('playing',()=>bufferState(false));
+function updateVoice(){
+ check('voice',voice);
+ const name=track?track.voice+' · '+track.scene:'普通话朗读';
+ $('voice').title=name;$('voice').ariaLabel=name+(voice?'，关闭朗读':'，开启朗读');
+ $('voice').querySelector('i').innerHTML=icon(voice?'voice':'mute');
+ $('voice').querySelector('span').textContent=voice?'朗读':'静读'
 }
-window.speechSynthesis?.getVoices();
-function lineAudio(){clearSound();if(music)chord();if(voice)speak()}
+function stopMedia(){
+ ++sessionId;
+ recital.onloadedmetadata=recital.onended=recital.onerror=recital.onpause=null;
+ queuedTime=null;bufferState(false);recital.pause()
+}
+function placeNeedle(){
+ if(queuedTime===null||!recital.readyState)return;
+ const t=queuedTime;
+ if(Math.abs(recital.currentTime-t)>.012)recital.currentTime=Math.min(t,Number.isFinite(recital.duration)?recital.duration:t);
+ queuedTime=null
+}
+function stream(){
+ clearToast();bufferState(true);
+ const key=number(p.id),session=++sessionId;
+ const current=()=>sessionId===session&&playing&&voice;
+ function failed(e){
+  if(!current())return;
+  pause();
+  toast(e?.name==='NotAllowedError'?'浏览器限制了声音，请轻点播放重试':'录音未能加载，请检查网络后再试')
+ }
+ if(!track){failed();return}
+ try{
+  if(recital.dataset.key!==key||recital.error){
+   recital.dataset.key=key;
+   recital.src='assets/sounds/'+key+'.mp3?v=41';
+  }
+  queuedTime=pos;
+  recital.preservesPitch=true;
+  recital.defaultPlaybackRate=recital.playbackRate=rate;
+  recital.onloadedmetadata=()=>{if(current()){recital.playbackRate=rate;placeNeedle()}};
+  recital.onerror=()=>{if(recital.error)failed()};
+  recital.onended=()=>{if(current()&&recital.ended)finishReading()};
+  recital.onpause=()=>{if(current()&&recital.paused&&!recital.ended&&!recital.error)pause()};
+  placeNeedle();
+  // Keep play() in the original click for iOS. Never start a simulated clock on failure.
+  recital.play()?.catch(failed)
+ }catch(e){failed(e)}
+}
+function lineAudio(){clearTimeout(notes);if(music)chord()}
 on('voice',()=>{
- if(!voice&&!reader()){toast('请在系统中安装普通话语音后再试');return}
- voice=!voice;check('voice',voice);
- if(voice&&!playing)start();else if(voice){seek(starts[index])}else clearSound()
+ if(voice){
+  voice=false;stopMedia();prevT=performance.now();
+  toast(music?'关闭朗读 · 保留琴音':'已切到静读')
+ }else{
+  voice=true;if(playing)stream();else start();
+  if(playing&&track)toast(track.voice+' · '+track.scene)
+ }
+ updateVoice()
 });
 on('music',()=>{
  music=!music;
@@ -222,27 +277,63 @@ function progress(){
  $('advance').style.width=value*100+'%';$('scrub').value=Math.round(value*10000);$('scrub').ariaValueText='第'+(index+1)+'句，共'+p.lines.length+'句';
  type()
 }
+function lineAt(t){
+ let k=0;
+ while(k+1<p.lines.length&&starts[k+1]<=t)k++;
+ return k
+}
 function tick(t){
  if(!playing)return;
- pos+=Math.max(0,Math.min(.22,(t-prevT)/1000))*rate;prevT=t;
- if(pos>=starts[index+1]){
-  if(spoken)pos=starts[index+1]-.002;
-  else if(index<p.lines.length-1)drawLine(index+1);
-  else if(loop===1)seek(0);
-  else if(loop===2){change(1,true);return}
-  else{pos=duration;pause();progress();return}
+ if(voice){
+  if(queuedTime===null&&!recital.seeking)pos=Math.min(duration,recital.currentTime)
+ }else{
+  pos+=Math.max(0,Math.min(.22,(t-prevT)/1000))*rate;
+  if(pos>=duration){finishReading();return}
  }
+ prevT=t;
+ if((pos<starts[index]&&index>0)||(pos>=starts[index+1]&&index<p.lines.length-1))drawLine(lineAt(pos));
  progress();fps=requestAnimationFrame(tick)
 }
-function start(){
- if(!p||playing)return;if(pos>=duration-.01)seek(0);
- playing=true;interact();syllable=-1;setIcon('play','pause');$('play').ariaLabel='暂停';prevT=performance.now();lineCenter();lineAudio();fps=requestAnimationFrame(tick)
+function publishPlayback(){
+ root.classList.toggle('playing',playing);
+ setIcon('play',playing?'pause':'play');$('play').ariaLabel=playing?'暂停':'播放';
+ window.dispatchEvent(new CustomEvent('tang-playback',{detail:{playing}}))
 }
-function pause(){playing=false;root.classList.remove('idle');clearTimeout(idleTimer);cancelAnimationFrame(fps);clearSound();$('lines').querySelector('.lit')?.classList.remove('lit');setIcon('play','play');$('play').ariaLabel='播放'}
+function finishReading(){
+ pause();
+ if(loop===1){seek(0);start()}
+ else if(loop===2)change(1,true);
+ else seek(duration)
+}
+function start(){
+ if(!p||playing||document.hidden||root.classList.contains('loading'))return;
+ if(pos>=duration-.01)seek(0);
+ playing=true;interact();syllable=-1;publishPlayback();prevT=performance.now();
+ if(voice)stream();
+ if(!playing)return;
+ if(music){audioStart();if(bus)bus.gain.setTargetAtTime(.19,ac.currentTime,.02)}
+ lineCenter();lineAudio();fps=requestAnimationFrame(tick)
+}
+function pause(){
+ playing=false;stopMedia();clearTimeout(notes);
+ if(bus)bus.gain.setTargetAtTime(0,ac.currentTime,.03);
+ root.classList.remove('idle');clearTimeout(idleTimer);cancelAnimationFrame(fps);
+ $('lines').querySelector('.lit')?.classList.remove('lit');publishPlayback()
+}
+window.addEventListener('pagehide',pause);
 function toggle(){if(playing)pause();else start()}
-function seek(to){if(!p)return;pos=Math.min(duration,Math.max(0,to));prevT=performance.now();drawLine(Math.min(p.lines.length-1,starts.reduce((k,s,i)=>s<=pos?i:k,0)));progress()}
+function seek(to){
+ if(!p||!Number.isFinite(to))return;
+ pos=Math.min(duration,Math.max(0,to));prevT=performance.now();
+ if(playing&&voice){queuedTime=pos;placeNeedle()}
+ drawLine(lineAt(pos));progress()
+}
 on('play',toggle);$('scrub').oninput=e=>seek(e.target.value*duration/10000);
-on('speed',()=>{let rates=[.75,1,1.25,1.5];rate=rates[(rates.indexOf(rate)+1)%rates.length];txt('speed',(rate===1?'1.0':rate)+'×');if(playing)lineAudio();progress()});
+on('speed',()=>{
+ let rates=[.75,1,1.25,1.5];rate=rates[(rates.indexOf(rate)+1)%rates.length];
+ txt('speed',(rate===1?'1.0':rate)+'×');recital.defaultPlaybackRate=recital.playbackRate=rate;
+ progress()
+});
 function setLoop(value){
  loop=value;check('loop',loop!==0);setIcon('loop',loop===2?'skip':'loop');
  if(loop===1)$('loop').append(tag('small','','1'))
